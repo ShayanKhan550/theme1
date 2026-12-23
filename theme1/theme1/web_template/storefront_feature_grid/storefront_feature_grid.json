@@ -1,0 +1,8 @@
+{"doctype":"Web Template","name":"Storefront Feature Grid","module":"Theme1","standard":1,"type":"Section","template":"","fields":[
+ {"fieldname":"title","fieldtype":"Data","label":"Title","reqd":1},
+ {"fieldname":"subtitle","fieldtype":"Data","label":"Subtitle"},
+ {"fieldname":"features","fieldtype":"Table Break","label":"Features"},
+ {"fieldname":"icon","fieldtype":"Data","label":"Icon or Emoji"},
+ {"fieldname":"title","fieldtype":"Data","label":"Title","reqd":1},
+ {"fieldname":"description","fieldtype":"Small Text","label":"Description","reqd":1}
+]}

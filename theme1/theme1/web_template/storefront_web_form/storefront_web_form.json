@@ -1,0 +1,9 @@
+{"doctype":"Web Template","name":"Storefront Web Form","module":"Theme1","standard":1,"type":"Section","template":"","fields":[
+ {"fieldname":"web_form","fieldtype":"Link","label":"Web Form","options":"Web Form","reqd":1},
+ {"fieldname":"contact_title","fieldtype":"Data","label":"Contact Information Title","default":"Contact Information"},
+ {"fieldname":"contacts","fieldtype":"Table Break","label":"Contact Details"},
+ {"fieldname":"icon","fieldtype":"Data","label":"Icon (mail, phone, map, clock)"},
+ {"fieldname":"label","fieldtype":"Data","label":"Label","reqd":1},
+ {"fieldname":"value","fieldtype":"Data","label":"Value","reqd":1},
+ {"fieldname":"url","fieldtype":"Data","label":"Link"}
+]}

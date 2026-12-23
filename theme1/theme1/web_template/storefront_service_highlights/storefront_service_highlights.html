@@ -1,0 +1,72 @@
+{% set active_theme = (theme and theme.name) or frappe.db.get_single_value("Website Settings", "website_theme") %}
+{% if active_theme == "Theme3" %}
+{% include "theme3/theme3/web_template/storefront_service_highlights/storefront_service_highlights.html" %}
+{% elif active_theme == "Theme2" %}
+{% include "theme2/theme2/web_template/storefront_service_highlights/storefront_service_highlights.html" %}
+{% elif active_theme == "Webshop Theme" %}
+{% include "webshop_theme/webshop_theme/web_template/storefront_service_highlights/storefront_service_highlights.html" %}
+{% else %}
+{% set highlight_list = frappe.get_doc("Website Slideshow", slideshow) if slideshow else none %}
+{% set highlights = highlight_list.slideshow_items if highlight_list else [] %}
+{% if highlights %}
+<div class="border-y border-[#E8E6E1] bg-[#FAF9F6] py-10" aria-label="Why shop with us">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E8E6E1]">
+    {% for highlight in highlights %}
+      {% set highlight_img = (highlight.image or "") | replace("/assets/webshop_vela_theme/images/service-", "/assets/theme1/images/service-") | replace("/assets/webshop_theme/images/service-", "/assets/theme1/images/service-") %}
+      <article class="group relative flex min-h-40 flex-col items-center justify-center px-8 py-6 text-center">
+        {% if highlight.url %}<a href="{{ highlight.url }}" class="absolute inset-0 z-10"><span class="sr-only">{{ highlight.heading or "Learn more" }}</span></a>{% endif %}
+        {% if highlight_img %}<img src="{{ highlight_img }}" alt="" class="mb-4 h-10 w-10 object-contain grayscale group-hover:grayscale-0 transition-all" loading="lazy">{% endif %}
+        {% if highlight.heading %}<h3 class="font-display text-xs font-semibold text-[#0F0F0F] uppercase tracking-widest">{{ highlight.heading }}</h3>{% endif %}
+        {% if highlight.description %}<p class="mt-2 text-xs leading-relaxed text-[#5A5A5A] max-w-xs font-light">{{ highlight.description | striptags }}</p>{% endif %}
+      </article>
+    {% endfor %}
+  </div>
+</div>
+{% else %}
+{# ---------- Stitch Architecture & Provenance Pillars ---------- #}
+<div class="border-y border-[#E8E6E1] bg-[#FAF9F6] py-10" aria-label="Maison Standards">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-[#E8E6E1]">
+    
+    {# Pillar 1 #}
+    <div class="flex flex-col items-center text-center px-6 py-6 group">
+      <div class="w-12 h-12 border border-[#E8E6E1] bg-white flex items-center justify-center mb-4 text-[#0F0F0F] group-hover:bg-[#0F0F0F] group-hover:text-white transition-colors duration-300">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+      </div>
+      <h3 class="text-xs font-semibold uppercase tracking-widest text-[#0F0F0F] mb-1.5">
+        Architectural Discipline
+      </h3>
+      <p class="text-xs text-[#5A5A5A] leading-relaxed max-w-xs font-light">
+        Every silhouette is engineered with deliberate proportion, structural weight, and timeless restraint.
+      </p>
+    </div>
+
+    {# Pillar 2 #}
+    <div class="flex flex-col items-center text-center px-6 py-6 group">
+      <div class="w-12 h-12 border border-[#E8E6E1] bg-white flex items-center justify-center mb-4 text-[#0F0F0F] group-hover:bg-[#0F0F0F] group-hover:text-white transition-colors duration-300">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h3 class="text-xs font-semibold uppercase tracking-widest text-[#0F0F0F] mb-1.5">
+        Certified Provenance
+      </h3>
+      <p class="text-xs text-[#5A5A5A] leading-relaxed max-w-xs font-light">
+        Traceable natural fibers and handcrafted ceramic origins with verifiable atelier accountability.
+      </p>
+    </div>
+
+    {# Pillar 3 #}
+    <div class="flex flex-col items-center text-center px-6 py-6 group">
+      <div class="w-12 h-12 border border-[#E8E6E1] bg-white flex items-center justify-center mb-4 text-[#0F0F0F] group-hover:bg-[#0F0F0F] group-hover:text-white transition-colors duration-300">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+      </div>
+      <h3 class="text-xs font-semibold uppercase tracking-widest text-[#0F0F0F] mb-1.5">
+        Climate-Neutral Dispatch
+      </h3>
+      <p class="text-xs text-[#5A5A5A] leading-relaxed max-w-xs font-light">
+        Complimentary global courier dispatch on orders over $150 in plastic-free archival unboxing.
+      </p>
+    </div>
+
+  </div>
+</div>
+{% endif %}
+{% endif %}

@@ -1,0 +1,7 @@
+{"doctype":"Web Template","name":"Storefront Page Hero","module":"Theme1","standard":1,"type":"Section","template":"","fields":[
+ {"fieldname":"eyebrow","fieldtype":"Data","label":"Eyebrow Text"},
+ {"fieldname":"title","fieldtype":"Data","label":"Title","reqd":1},
+ {"fieldname":"accent_text","fieldtype":"Data","label":"Accent Text"},
+ {"fieldname":"description","fieldtype":"Small Text","label":"Description"},
+ {"fieldname":"centered","fieldtype":"Check","label":"Center Content","default":"0"}
+]}

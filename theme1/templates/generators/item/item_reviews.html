@@ -1,0 +1,108 @@
+{% from "theme1/templates/includes/star_ratings.html" import render_stars %}
+
+<div class="page_content">
+  <h3 class="m-0 text-2xl font-semibold tracking-tight text-gray-800">{{ _("Reviews") }}</h3>
+  {% if not reviews %}<p class="mb-0 mt-4 text-sm text-gray-500 sm:text-base">{{ _("There are no reviews yet.") }}</p>{% endif %}
+
+  <!-- Review form -->
+  <div class="mt-8 border border-gray-800 px-5 py-7 sm:px-8 sm:py-9">
+    <h4 class="m-0 text-xl font-semibold text-gray-800">
+      {% if reviews %}{{ _("Write a review") }}{% else %}{{ _("Be the first to review") }} “{{ doc.web_item_name }}”{% endif %}
+    </h4>
+
+    {% if frappe.session.user != "Guest" and user_is_customer %}
+      <form id="inline-review-form" class="mt-6" data-web-item="{{ doc.name }}" novalidate>
+        <fieldset class="m-0 border-0 p-0">
+          <legend class="mb-2 text-sm font-semibold text-gray-800">{{ _("Your rating") }} <span class="text-red-500">*</span></legend>
+          <div id="inline-review-stars" class="flex items-center gap-1" role="radiogroup" aria-label="{{ _('Your rating') }}">
+            {% for score in range(1, 6) %}
+              <button type="button" class="review-star h-9 w-9 border-0 bg-transparent p-0 text-3xl leading-none text-gray-300 transition hover:text-amber-400 focus:outline-none" data-score="{{ score }}" role="radio" aria-checked="false" aria-label="{{ score }} {{ _('stars') }}">★</button>
+            {% endfor %}
+          </div>
+          <p id="inline-rating-label" class="mb-0 mt-1 text-xs text-gray-500">{{ _("Select a rating") }}</p>
+          <p id="inline-rating-error" class="mb-0 mt-1 hidden text-xs font-medium text-red-600">{{ _("Please select a rating.") }}</p>
+        </fieldset>
+
+        <div class="mt-5">
+          <label for="review-comment" class="mb-2 block text-sm font-semibold text-gray-800">{{ _("Your review") }} <span class="text-red-500">*</span></label>
+          <textarea id="review-comment" name="comment" rows="7" required class="block w-full resize-y rounded-none border border-gray-300 bg-white px-4 py-3 text-sm leading-6 text-gray-900 outline-none transition focus:border-gray-700 focus:ring-1 focus:ring-gray-700"></textarea>
+        </div>
+        <div class="mt-5">
+          <label for="review-title" class="mb-2 block text-sm font-semibold text-gray-800">{{ _("Review title") }} <span class="text-red-500">*</span></label>
+          <input id="review-title" name="title" type="text" required maxlength="140" class="block w-full rounded-none border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-gray-700 focus:ring-1 focus:ring-gray-700">
+        </div>
+
+        <div id="inline-review-error" class="mt-4 hidden border-l-2 border-red-600 bg-red-50 px-4 py-3 text-sm text-red-700" role="alert"></div>
+        <button id="submit-inline-review" type="submit" class="mt-6 inline-flex min-h-11 items-center justify-center bg-gray-900 px-7 py-3 text-sm font-semibold uppercase tracking-[0.06em] text-white transition hover:bg-gray-700 disabled:cursor-not-allowed disabled:opacity-60">{{ _("Submit") }}</button>
+      </form>
+    {% elif frappe.session.user == "Guest" %}
+      <div class="mt-6 flex flex-col items-start gap-4 border-t border-gray-200 pt-5 sm:flex-row sm:items-center sm:justify-between">
+        <p class="m-0 text-sm text-gray-600">{{ _("Sign in with your customer account to review this product.") }}</p>
+        <a href="/login?redirect-to=/{{ doc.route }}" class="inline-flex min-h-10 items-center justify-center border border-gray-800 px-5 py-2 text-sm font-semibold text-gray-800 no-underline transition hover:bg-gray-900 hover:text-white">{{ _("Sign in to review") }}</a>
+      </div>
+    {% else %}
+      <p class="mb-0 mt-5 border-t border-gray-200 pt-5 text-sm text-gray-600">{{ _("Reviews can be submitted by customer accounts.") }}</p>
+    {% endif %}
+  </div>
+
+  <!-- Existing review list follows the form -->
+  {% if reviews %}
+    <div class="mt-10 border-t border-gray-200">
+      {% for review in reviews %}
+        <article class="border-b border-gray-200 py-7">
+          <div class="flex flex-wrap items-center gap-3">{{ render_stars(review.rating | float, "sm", "flat-review-" ~ loop.index) }}{% if review.review_title %}<h4 class="m-0 text-base font-semibold text-gray-800">{{ _(review.review_title) }}</h4>{% endif %}</div>
+          {% if review.comment %}<p class="mb-0 mt-4 text-sm leading-7 text-gray-600 sm:text-base">{{ _(review.comment) }}</p>{% endif %}
+          <div class="mt-4 flex flex-wrap items-center gap-2 text-xs text-gray-500"><span class="font-semibold text-gray-700">{{ _(review.customer) }}</span><span aria-hidden="true">•</span><span>{{ _(review.published_on) }}</span></div>
+        </article>
+      {% endfor %}
+      {% if total_reviews > 4 %}<a href="/customer_reviews?web_item={{ doc.name }}" class="mt-6 inline-block text-sm font-semibold text-gray-700 underline hover:text-primary">{{ _("View all reviews") }}</a>{% endif %}
+    </div>
+  {% endif %}
+</div>
+
+{% if frappe.session.user != "Guest" and user_is_customer %}
+<script>
+frappe.ready(function () {
+  const form = document.getElementById("inline-review-form");
+  if (!form || form.dataset.bound === "1") return;
+  form.dataset.bound = "1";
+  const stars = Array.from(form.querySelectorAll(".review-star"));
+  const ratingLabel = document.getElementById("inline-rating-label");
+  const ratingError = document.getElementById("inline-rating-error");
+  const errorBox = document.getElementById("inline-review-error");
+  const submitButton = document.getElementById("submit-inline-review");
+  let selectedScore = 0;
+
+  function paintStars(score) {
+    stars.forEach(function (star, index) {
+      const active = index < score;
+      star.classList.toggle("text-amber-400", active);
+      star.classList.toggle("text-gray-300", !active);
+      star.setAttribute("aria-checked", String(Number(star.dataset.score) === selectedScore));
+    });
+  }
+  stars.forEach(function (star) {
+    star.addEventListener("mouseenter", function () { paintStars(Number(star.dataset.score)); });
+    star.addEventListener("focus", function () { paintStars(Number(star.dataset.score)); });
+    star.addEventListener("click", function () { selectedScore = Number(star.dataset.score); paintStars(selectedScore); ratingLabel.textContent = selectedScore + " / 5"; ratingError.classList.add("hidden"); });
+  });
+  document.getElementById("inline-review-stars").addEventListener("mouseleave", function () { paintStars(selectedScore); });
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault(); errorBox.classList.add("hidden");
+    if (!selectedScore) { ratingError.classList.remove("hidden"); return; }
+    if (!form.checkValidity()) { form.reportValidity(); return; }
+    const originalText = submitButton.textContent; submitButton.disabled = true; submitButton.textContent = {{ _("Submitting…") | tojson }};
+    frappe.call({
+      method: "webshop.webshop.doctype.item_review.item_review.add_item_review",
+      args: {web_item: form.dataset.webItem, title: form.elements.title.value.trim(), rating: selectedScore / 5, comment: form.elements.comment.value.trim()},
+      callback: function (response) {
+        if (response.exc) { errorBox.textContent = {{ _("Your review could not be submitted. Please try again.") | tojson }}; errorBox.classList.remove("hidden"); submitButton.disabled = false; submitButton.textContent = originalText; return; }
+        frappe.show_alert({message: {{ _("Thank you for your review") | tojson }}, indicator: "green"}); window.location.reload();
+      },
+      error: function () { errorBox.textContent = {{ _("Your review could not be submitted. Please try again.") | tojson }}; errorBox.classList.remove("hidden"); submitButton.disabled = false; submitButton.textContent = originalText; }
+    });
+  });
+});
+</script>
+{% endif %}

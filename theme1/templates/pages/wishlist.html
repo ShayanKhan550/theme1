@@ -1,0 +1,33 @@
+{% extends "theme1/templates/webshop/base.html" %}
+
+{% block title %}{{ seo_title or _("Wishlist") }}{% endblock %}
+
+{% block header %}<h3 class="shopping-cart-header mt-2 mb-6">{{ _("Wishlist") }}</h1>{% endblock %}
+
+{% block content %}
+<div class="bg-gray-50 py-8">
+	<div class="container-main px-4 sm:px-6 lg:px-8 pb-16">
+		<div class="flex items-center justify-between mb-8">
+			<div>
+				<h1 class="font-display text-3xl font-bold text-[var(--webshop-text)]">Wishlist</h1>
+				<p class="text-[hsl(var(--muted-foreground))] text-sm mt-1">{{ items|length }} products</p>
+			</div>
+    	</div>
+{% if items %}
+			<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 products-list">
+					{% from "theme1/templates/includes/macros.html" import wishlist_card %}
+					{% for item in items %}
+						{{ wishlist_card(item, settings) }}
+					{% endfor %}
+			</div>
+{% else %}
+	<div class="cart-empty frappe-card">
+		<div class="cart-empty-state">
+			<img src="/assets/webshop/images/cart-empty-state.png" alt="Empty Cart">
+		</div>
+		<div class="cart-empty-message mt-4">{{ _('Wishlist is empty!') }}</p>
+	</div>
+{% endif %}
+</div>
+</div>
+{% endblock %}

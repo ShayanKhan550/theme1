@@ -1,0 +1,439 @@
+{% set active_theme = (theme and theme.name) or frappe.db.get_single_value("Website Settings", "website_theme") %}
+{% if active_theme == "Theme3" %}
+  {% include "theme3/templates/webshop/includes/navbar.html" %}
+{% elif active_theme == "Theme2" %}
+  {% include "theme2/templates/webshop/includes/navbar.html" %}
+{% elif active_theme == "Webshop Theme" %}
+  {% include "webshop_theme/templates/webshop/includes/navbar.html" %}
+{% else %}
+{% set current_path = (frappe.request.path if frappe and frappe.request else "") %}
+{% set is_logged_in = frappe.session.user and frappe.session.user != "Guest" %}
+
+{# Website Settings > Navbar is the single source of truth for menu items. #}
+{% set ws = frappe.get_doc("Website Settings", "Website Settings") if frappe else None %}
+{% set nav_items = ws.top_bar_items if ws and ws.top_bar_items else [] %}
+{% set menu_ns = namespace(parents=[]) %}
+{% for nav_item in nav_items %}
+  {% if not nav_item.parent_label %}{% set _ = menu_ns.parents.append(nav_item) %}{% endif %}
+{% endfor %}
+{% set selected_category = frappe.form_dict.get("category") or "" %}
+{% set selected_search = frappe.form_dict.get("q") or "" %}
+{% set current_url = current_path ~ ("?category=" ~ (selected_category | urlencode) if selected_category else "") %}
+
+{% set brand_logo = frappe.db.get_single_value("Website Settings", "banner_image") %}
+{% set app_name = frappe.db.get_single_value("Website Settings", "app_name") or "ATELIER" %}
+{% set cart = frappe.session.get("cart") or {} %}
+{% set cart_count = cart.get("items") | length if cart.get("items") else 0 %}
+{% set wish_count = frappe.db.count("Wishlist Item", {"parent": frappe.session.user}) if is_logged_in else 0 %}
+
+<style>
+  .theme1-nav-desktop {
+    display: flex !important;
+  }
+  .theme1-nav-mobile-btn {
+    display: none !important;
+  }
+  @media (max-width: 899px) {
+    .theme1-nav-desktop {
+      display: none !important;
+    }
+    .theme1-nav-mobile-btn {
+      display: flex !important;
+    }
+  }
+
+  /* Completely eliminate any underline on nav links, hover, or focus */
+  .theme1-nav-desktop a,
+  .theme1-nav-desktop a:hover,
+  .theme1-nav-desktop a:focus,
+  .theme1-nav-desktop a:active,
+  .theme1-nav-desktop button,
+  .theme1-nav-desktop button:hover,
+  .theme1-dropdown-trigger,
+  .theme1-dropdown-trigger:hover,
+  .theme1-dropdown-item,
+  .theme1-dropdown-item:hover,
+  #mobile-nav-panel a,
+  #mobile-nav-panel a:hover {
+    text-decoration: none !important;
+    outline: none !important;
+  }
+
+  /* Desktop Dropdown Wrapper & Trigger */
+  .theme1-dropdown-parent {
+    position: relative;
+    height: 80px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .theme1-dropdown-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    padding: 6px 2px;
+    font: inherit;
+    text-transform: uppercase;
+    letter-spacing: inherit;
+    color: #5A5A5A;
+    transition: color 0.2s ease;
+  }
+  .theme1-dropdown-trigger:hover,
+  .theme1-dropdown-parent:hover .theme1-dropdown-trigger,
+  .theme1-dropdown-parent.is-open .theme1-dropdown-trigger {
+    color: #0F0F0F !important;
+  }
+  .theme1-chevron {
+    transition: transform 0.25s ease, color 0.2s ease;
+  }
+  .theme1-dropdown-parent:hover .theme1-chevron,
+  .theme1-dropdown-parent.is-open .theme1-chevron {
+    transform: rotate(180deg);
+    color: #0F0F0F !important;
+  }
+
+  /* Dropdown Menu Popup - 100% pure CSS hover + focus-within + click */
+  .theme1-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 220px;
+    background-color: #FAF9F6;
+    border: 1px solid #E8E6E1;
+    box-shadow: 0 12px 28px -4px rgba(15, 15, 15, 0.12), 0 4px 10px -2px rgba(15, 15, 15, 0.05);
+    padding: 8px 0;
+    margin-top: -1px;
+    display: none;
+    z-index: 100;
+  }
+  .theme1-dropdown-parent:hover > .theme1-dropdown-menu,
+  .theme1-dropdown-parent:focus-within > .theme1-dropdown-menu,
+  .theme1-dropdown-parent.is-open > .theme1-dropdown-menu {
+    display: block !important;
+  }
+
+  .theme1-dropdown-item {
+    display: block;
+    padding: 9px 20px;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #5A5A5A !important;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    white-space: nowrap;
+  }
+  .theme1-dropdown-item:hover {
+    background-color: #EFECE6 !important;
+    color: #0F0F0F !important;
+  }
+  .theme1-dropdown-item-header {
+    border-bottom: 1px solid #E8E6E1;
+    font-weight: 600;
+    color: #0F0F0F !important;
+    margin-bottom: 4px;
+    padding-bottom: 10px;
+  }
+</style>
+
+{# ---------- Sticky Header (Atelier Minimalist Luxury) ---------- #}
+<header class="sticky top-0 w-full z-40 bg-[#FAF9F6]/95 backdrop-blur-xl border-b border-[#E8E6E1] shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
+  <div class="h-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+    
+    {# Brand Logo / Title #}
+    <div class="flex items-center gap-6">
+      <a class="flex items-center gap-2.5 group" href="/" style="text-decoration: none !important;">
+        {% if brand_logo %}
+          <img src="{{ brand_logo | replace(' ', '%20') }}" alt="{{ app_name }}" class="h-8 w-auto object-contain">
+        {% else %}
+          <span class="font-display text-2xl tracking-widest uppercase text-[#0F0F0F] font-semibold">{{ app_name }}</span>
+        {% endif %}
+      </a>
+    </div>
+
+    {# Desktop Navigation Links (Always visible on desktop/laptop: 900px+) #}
+    <nav class="theme1-nav-desktop items-center gap-6 lg:gap-8 text-[12px] lg:text-[13px] uppercase tracking-wider font-medium text-[#5A5A5A]">
+      {% for item in menu_ns.parents %}
+        {% set item_url = item.url or "#" %}
+        {% set child_ns = namespace(items=[], active=false) %}
+        {% for child in nav_items %}{% if child.parent_label == item.label %}{% set _ = child_ns.items.append(child) %}{% if current_url == child.url %}{% set child_ns.active = true %}{% endif %}{% endif %}{% endfor %}
+        {% set is_active = current_url == item_url or current_path == item_url or child_ns.active %}
+        
+        {% if child_ns.items %}
+          <div class="theme1-dropdown-parent" data-theme1-dropdown>
+            <a href="{{ item_url if (item_url and item_url != '#') else 'javascript:void(0)' }}"
+               class="theme1-dropdown-trigger {{ 'text-[#0F0F0F] font-semibold' if is_active else '' }}"
+               aria-haspopup="true"
+               aria-expanded="false"
+               onclick="if('{{ item_url }}' === '#' || '{{ item_url }}' === '') { event.preventDefault(); this.parentElement.classList.toggle('is-open'); }">
+              <span>{{ item.label }}</span>
+              <svg class="theme1-chevron h-3 w-3 text-[#777777]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m6 9 6 6 6-6"></path></svg>
+            </a>
+            <div class="theme1-dropdown-menu">
+              {% if item_url and item_url != "#" %}
+                <a href="{{ item_url }}" class="theme1-dropdown-item theme1-dropdown-item-header">
+                  {{ _("Shop All") }} {{ item.label }}
+                </a>
+              {% endif %}
+              {% for child in child_ns.items %}
+                <a href="{{ child.url or '#' }}" class="theme1-dropdown-item {{ 'font-semibold text-[#0F0F0F] bg-[#EFECE6]' if current_url == child.url else '' }}">
+                  {{ child.label }}
+                </a>
+              {% endfor %}
+            </div>
+          </div>
+        {% else %}
+          <a href="{{ item_url }}" class="transition-colors hover:text-[#0F0F0F] {{ 'text-[#0F0F0F] font-semibold' if is_active else '' }}" style="text-decoration: none !important;">{{ item.label }}</a>
+        {% endif %}
+      {% endfor %}
+    </nav>
+
+    {# Header Actions #}
+    <div class="flex items-center gap-4 sm:gap-6 text-[#0F0F0F]">
+      
+      {# Search Trigger Button #}
+      <button aria-label="Search" class="p-1 hover:text-[#777777] transition-colors flex items-center gap-1.5 text-[12px] uppercase tracking-wider font-medium" onclick="document.getElementById('search-modal').classList.remove('hidden')" type="button">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="hidden lg:inline">Search</span>
+      </button>
+
+      {# Wishlist Link #}
+      <a aria-label="Wishlist" class="relative p-1 hover:text-[#777777] transition-colors" href="/wishlist">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        <span id="wishlist-count" class="{% if wish_count == 0 %}hidden{% endif %} absolute -top-1.5 -right-1.5 w-4 h-4 bg-[#0F0F0F] text-white text-[9px] font-bold flex items-center justify-center rounded-full">
+          {{ wish_count }}
+        </span>
+      </a>
+
+      {# Cart Drawer Trigger #}
+      <button aria-label="Shopping Bag" class="relative p-1 hover:text-[#777777] transition-colors flex items-center" onclick="document.getElementById('cart-drawer').classList.remove('translate-x-full');document.getElementById('drawer-backdrop').classList.remove('hidden')" type="button">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+          <path d="M3 6h18"/>
+          <path d="M16 10a4 4 0 0 1-8 0"/>
+        </svg>
+        <span id="cart-count" class="{% if cart_count == 0 %}hidden{% endif %} absolute -top-1.5 -right-1.5 w-4 h-4 bg-[#0F0F0F] text-white text-[9px] font-bold flex items-center justify-center rounded-full">
+          {{ cart_count }}
+        </span>
+      </button>
+
+      {# Profile / Account #}
+      {% if is_logged_in %}
+        <div class="relative group">
+          <a aria-label="Account" class="p-1 hover:text-[#777777] transition-colors flex items-center" href="/my-account">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+          </a>
+          <div class="absolute right-0 top-full pt-2 hidden group-hover:block z-50">
+            <div class="min-w-44 border border-[#E8E6E1] bg-[#FAF9F6] shadow-xl py-2">
+              <a href="/my-account" class="block px-4 py-2 text-xs uppercase tracking-wider text-[#5A5A5A] hover:text-[#0F0F0F] hover:bg-[#F4F3F1] transition">My Account</a>
+              <a href="/my-orders" class="block px-4 py-2 text-xs uppercase tracking-wider text-[#5A5A5A] hover:text-[#0F0F0F] hover:bg-[#F4F3F1] transition">My Orders</a>
+              <div class="border-t border-[#E8E6E1] my-1"></div>
+              <a href="/logout" class="block px-4 py-2 text-xs uppercase tracking-wider text-[#D3122A] hover:bg-red-50/50 transition">Logout</a>
+            </div>
+          </div>
+        </div>
+      {% else %}
+        <a aria-label="Login" class="p-1 hover:text-[#777777] transition-colors flex items-center" href="/login">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </a>
+      {% endif %}
+
+      {# Mobile Hamburger Toggle (Shown on mobile: < 900px) #}
+      <button class="theme1-nav-mobile-btn p-1 hover:text-[#777777] transition-colors items-center justify-center cursor-pointer" onclick="openMobileAppDrawer()" aria-label="Toggle Menu">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>
+      </button>
+
+    </div>
+  </div>
+
+  {# Mobile Nav Panel (Renders same dynamic menu from Website Settings) #}
+  <div id="mobile-nav-panel" class="hidden border-t border-[#E8E6E1] bg-[#FAF9F6] px-6 py-6">
+    <div class="flex flex-col gap-4 text-xs uppercase tracking-widest font-semibold text-[#0F0F0F]">
+      {% for item in menu_ns.parents %}
+        {% set item_url = item.url or "#" %}
+        {% set child_items = [] %}
+        {% for child in nav_items %}{% if child.parent_label == item.label %}{% set _ = child_items.append(child) %}{% endif %}{% endfor %}
+        
+        {% if child_items %}
+          <div class="py-1">
+            <span class="block font-bold text-[#0F0F0F] mb-1.5">{{ item.label }}</span>
+            <div class="pl-3 flex flex-col gap-1.5 border-l border-[#E8E6E1]">
+              {% if item_url and item_url != "#" %}
+                <a href="{{ item_url }}" class="text-[11px] text-[#5A5A5A] hover:text-[#0F0F0F]">Shop All {{ item.label }}</a>
+              {% endif %}
+              {% for child in child_items %}
+                <a href="{{ child.url or '#' }}" class="text-[11px] text-[#5A5A5A] hover:text-[#0F0F0F]">{{ child.label }}</a>
+              {% endfor %}
+            </div>
+          </div>
+        {% else %}
+          <a href="{{ item_url }}" class="py-1">{{ item.label }}</a>
+        {% endif %}
+      {% endfor %}
+
+      <div class="border-t border-[#E8E6E1] pt-3 flex flex-col gap-2 font-normal text-[#5A5A5A]">
+        {% if is_logged_in %}
+          <a href="/my-account">My Account</a>
+          <a href="/my-orders">My Orders</a>
+          <a href="/logout" class="text-[#D3122A] font-semibold">Logout</a>
+        {% else %}
+          <a href="/login" class="font-semibold text-[#0F0F0F]">Login / Register</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</header>
+
+{# ---------- Search Modal (Stitch Screen 1) ---------- #}
+<div id="search-modal" class="hidden fixed inset-0 z-50 bg-[#0F0F0F]/40 backdrop-blur-sm flex items-start justify-center pt-20 px-4">
+  <div class="bg-[#FAF9F6] w-full max-w-4xl p-6 sm:p-10 shadow-2xl border border-[#E8E6E1] flex flex-col gap-6 max-h-[85vh] overflow-y-auto">
+    <div class="flex items-center justify-between pb-2 border-b border-[#E8E6E1]">
+      <span class="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">Catalogue Inquiries</span>
+      <button class="text-[#777777] hover:text-[#0F0F0F]" onclick="document.getElementById('search-modal').classList.add('hidden')" type="button">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    
+    <form action="/shop" method="get" class="relative flex items-center">
+      <svg class="w-6 h-6 absolute left-0 text-[#777777]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+      <input name="q" value="{{ selected_search }}" class="w-full pl-10 pr-4 py-2 bg-transparent text-xl font-medium placeholder:text-[#777777] text-[#0F0F0F] focus:outline-none" placeholder="Search apparel, objects, editions, or archives..." type="text" autocomplete="off" autofocus>
+      <button type="submit" class="hidden">Search</button>
+    </form>
+
+    <div class="flex flex-wrap items-center gap-2 pt-1 border-t border-[#E8E6E1]/60">
+      <span class="text-[10px] uppercase tracking-widest text-[#777777] mr-1">Trending:</span>
+      <a href="/shop?category=Outerwear" class="px-3 py-1 bg-[#F4F3F1] hover:bg-[#E9E8E5] text-[10px] uppercase tracking-wider text-[#0F0F0F] transition-colors">Outerwear</a>
+      <a href="/shop?category=Knitwear" class="px-3 py-1 bg-[#F4F3F1] hover:bg-[#E9E8E5] text-[10px] uppercase tracking-wider text-[#0F0F0F] transition-colors">Knitwear</a>
+      <a href="/shop?category=Living" class="px-3 py-1 bg-[#F4F3F1] hover:bg-[#E9E8E5] text-[10px] uppercase tracking-wider text-[#0F0F0F] transition-colors">Living Objects</a>
+      <a href="/shop?category=Leather" class="px-3 py-1 bg-[#F4F3F1] hover:bg-[#E9E8E5] text-[10px] uppercase tracking-wider text-[#0F0F0F] transition-colors">Leather Goods</a>
+    </div>
+
+    <div class="pt-2">
+      <div class="text-[11px] font-semibold uppercase tracking-widest text-[#777777] mb-3">Immediate Suggestions</div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <a href="/shop" class="flex items-center gap-3 p-3 bg-[#F4F3F1] hover:bg-[#EFEEEB] transition-colors">
+          <div class="w-12 h-14 bg-[#E9E8E5] flex items-center justify-center flex-shrink-0 text-[#777777]">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-[10px] uppercase tracking-widest text-[#777777]">Catalogue</span>
+            <span class="text-sm font-medium text-[#0F0F0F]">View Complete Product Index</span>
+          </div>
+        </a>
+        <a href="/shop?sort=discount" class="flex items-center gap-3 p-3 bg-[#F4F3F1] hover:bg-[#EFEEEB] transition-colors">
+          <div class="w-12 h-14 bg-[#E9E8E5] flex items-center justify-center flex-shrink-0 text-[#777777]">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2v20"/><path d="m17 5-5-3-5 3"/><path d="m17 19-5 3-5-3"/></svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-[10px] uppercase tracking-widest text-[#777777]">Archival Release</span>
+            <span class="text-sm font-medium text-[#0F0F0F]">Curated Editions &amp; Sales</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# ---------- Cart Slide-in Drawer Backdrop & Drawer (Stitch Screen 1) ---------- #}
+<div id="drawer-backdrop" class="hidden fixed inset-0 z-50 bg-[#0F0F0F]/35 backdrop-blur-sm transition-opacity" onclick="document.getElementById('cart-drawer').classList.add('translate-x-full');this.classList.add('hidden')"></div>
+<aside id="cart-drawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-[#FAF9F6] z-50 shadow-2xl flex flex-col justify-between transform translate-x-full transition-transform duration-300 ease-in-out border-l border-[#E8E6E1]">
+  
+  {# Drawer Header #}
+  <div class="p-5 flex items-center justify-between bg-[#F4F3F1] border-b border-[#E8E6E1]">
+    <div class="flex items-center gap-2">
+      <span class="text-base uppercase tracking-wider text-[#0F0F0F] font-semibold">Shopping Bag</span>
+      <span class="text-xs text-[#777777] font-medium" id="drawer-item-count">({{ cart_count }})</span>
+    </div>
+    <button class="text-[#5A5A5A] hover:text-[#0F0F0F]" onclick="document.getElementById('cart-drawer').classList.add('translate-x-full');document.getElementById('drawer-backdrop').classList.add('hidden')" type="button">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+  </div>
+
+  {# Complimentary Shipping Progress Bar #}
+  <div class="p-3.5 bg-[#EFEEEB] text-center border-b border-[#E8E6E1]">
+    <div class="text-[10px] uppercase tracking-widest text-[#0F0F0F] font-semibold mb-1.5">
+      You have unlocked complimentary global shipping
+    </div>
+    <div class="w-full h-1 bg-[#E3E2E0] overflow-hidden">
+      <div class="h-full bg-[#0F0F0F] w-full"></div>
+    </div>
+  </div>
+
+  {# Drawer Cart Items Scroll Area #}
+  <div class="flex-1 overflow-y-auto p-5 flex flex-col gap-4 divide-y divide-[#E8E6E1]/70" id="drawer-items-list">
+    {% if cart and cart.get("items") %}
+      {% for item in cart.get("items") %}
+        <div class="pt-3 first:pt-0 flex gap-3.5 items-start">
+          <div class="w-16 h-20 bg-[#E9E8E5] flex-shrink-0 overflow-hidden border border-[#E8E6E1]">
+            {% if item.image %}
+              <img src="{{ item.image }}" alt="{{ item.item_name }}" class="w-full h-full object-cover">
+            {% else %}
+              <div class="w-full h-full flex items-center justify-center text-[#777777]">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>
+              </div>
+            {% endif %}
+          </div>
+          <div class="flex-1 flex flex-col justify-between h-20">
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                <div class="text-[9px] uppercase tracking-widest text-[#777777] font-semibold">{{ item.item_group or "Maison" }}</div>
+                <div class="text-xs font-semibold text-[#0F0F0F] line-clamp-1">{{ item.item_name }}</div>
+              </div>
+              <span class="text-xs font-bold text-[#0F0F0F]">{{ item.formatted_rate or item.rate }}</span>
+            </div>
+            <div class="flex justify-between items-center text-[10px] uppercase text-[#777777]">
+              <span>Qty: {{ item.qty | int }}</span>
+              <a href="/cart" class="hover:text-[#D3122A] transition-colors">Edit in Bag</a>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="py-16 text-center flex flex-col items-center justify-center text-[#777777] gap-3">
+        <svg class="w-12 h-12 stroke-[1.2] text-[#D8D6D0]" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <span class="text-xs uppercase tracking-widest">Your shopping bag is empty</span>
+        <a href="/shop" class="mt-2 text-[11px] uppercase tracking-widest font-semibold text-[#0F0F0F] underline underline-offset-4 hover:text-[#777777]">Explore Collection</a>
+      </div>
+    {% endif %}
+  </div>
+
+  {# Drawer Footer #}
+  <div class="p-5 bg-[#F4F3F1] border-t border-[#E8E6E1] flex flex-col gap-3">
+    <div class="flex justify-between items-center">
+      <span class="text-[11px] uppercase tracking-widest text-[#5A5A5A] font-semibold">Subtotal</span>
+      <span class="text-base font-bold text-[#0F0F0F]">{{ cart.formatted_net_total or cart.net_total or "$0.00" }}</span>
+    </div>
+    <p class="text-[10px] text-[#777777] uppercase tracking-wider">
+      Taxes and duty calculations finalized in checkout
+    </p>
+    <a href="/cart" class="w-full h-12 bg-[#0F0F0F] text-white text-[11px] font-semibold uppercase tracking-widest hover:bg-[#2A2A2A] transition-colors flex items-center justify-center gap-2">
+      <span>Proceed to Checkout</span>
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
+  </div>
+
+</aside>
+
+<script>
+(function() {
+  document.addEventListener('click', function(e) {
+    const isDropdownTrigger = e.target.closest('.theme1-dropdown-trigger');
+    const openDropdowns = document.querySelectorAll('.theme1-dropdown-parent.is-open');
+    openDropdowns.forEach(function(el) {
+      if (!isDropdownTrigger || el !== isDropdownTrigger.parentElement) {
+        el.classList.remove('is-open');
+      }
+    });
+  });
+
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      document.querySelectorAll('.theme1-dropdown-parent.is-open').forEach(function(el) {
+        el.classList.remove('is-open');
+      });
+    }
+  });
+})();
+</script>
+{% endif %}

@@ -1,0 +1,9 @@
+{"doctype":"Web Template","name":"Storefront Image Content","module":"Theme1","standard":1,"type":"Section","template":"","fields":[
+ {"fieldname":"image","fieldtype":"Attach Image","label":"Image","reqd":1},
+ {"fieldname":"image_alt","fieldtype":"Data","label":"Image Alt Text"},
+ {"fieldname":"heading","fieldtype":"Data","label":"Heading","reqd":1},
+ {"fieldname":"content","fieldtype":"Markdown Editor","label":"Content","reqd":1},
+ {"fieldname":"button_label","fieldtype":"Data","label":"Button Label"},
+ {"fieldname":"button_url","fieldtype":"Data","label":"Button URL"},
+ {"fieldname":"image_right","fieldtype":"Check","label":"Image on Right","default":"0"}
+]}

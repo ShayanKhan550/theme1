@@ -1,0 +1,51 @@
+{% extends "theme1/templates/webshop/base.html" %}
+
+{% block content %}
+  <section class="section-padding bg-[hsl(var(--muted))]/50">
+    <div class="container-main">
+      <div class="max-w-3xl">
+        <p class="text-[hsl(var(--secondary))] text-sm font-medium uppercase tracking-widest mb-4">Shop by Category</p>
+        <h1 class="font-display text-4xl sm:text-5xl font-bold text-[var(--webshop-text)] mb-4">Categories</h1>
+        <p class="text-[hsl(var(--muted-foreground))] text-lg leading-relaxed">
+          Browse our collections by item group and jump straight into the products you want.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section-padding">
+    <div class="container-main">
+      <div class="flex items-end justify-between mb-10">
+        <div>
+          <h2 class="font-display text-3xl font-bold text-[var(--webshop-text)] mb-3">Item Groups</h2>
+          <p class="text-[hsl(var(--muted-foreground))]">{{ total_categories }} categories</p>
+        </div>
+        <a href="/shop" class="hidden sm:inline-flex items-center gap-1 text-[hsl(var(--secondary))] text-sm font-medium hover:gap-2 transition-all">
+          View All Products <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      {% if categories %}
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
+          {% for c in categories %}
+            <a href="/shop?category={{ c.name | urlencode }}"
+               class="group relative aspect-[3/4] rounded-lg overflow-hidden bg-[hsl(var(--muted))]">
+              <img src="{{ c.image or '/assets/theme1/images/hero-image-1.jpg' }}" alt="{{ c.name }}"
+                   class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" loading="lazy" />
+              <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+              <div class="absolute bottom-4 left-4 right-4">
+                <h3 class="font-display text-lg font-semibold text-white">{{ c.title or c.name }}</h3>
+                <p class="text-white/70 text-sm">{{ c.count }} {{ "item" if c.count == 1 else "items" }}</p>
+              </div>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-20">
+          <p class="text-[hsl(var(--muted-foreground))]">No categories are available yet.</p>
+          <a href="/shop" class="text-[hsl(var(--secondary))] text-sm font-medium mt-2 hover:underline inline-block">Go to shop</a>
+        </div>
+      {% endif %}
+    </div>
+  </section>
+{% endblock %}

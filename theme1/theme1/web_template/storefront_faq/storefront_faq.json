@@ -1,0 +1,6 @@
+{"doctype":"Web Template","name":"Storefront FAQ","module":"Theme1","standard":1,"type":"Section","template":"","fields":[
+ {"fieldname":"title","fieldtype":"Data","label":"Title","reqd":1},
+ {"fieldname":"faqs","fieldtype":"Table Break","label":"Questions"},
+ {"fieldname":"question","fieldtype":"Data","label":"Question","reqd":1},
+ {"fieldname":"answer","fieldtype":"Small Text","label":"Answer","reqd":1}
+]}

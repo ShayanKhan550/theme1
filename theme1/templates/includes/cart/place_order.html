@@ -1,0 +1,35 @@
+<div class="h-full rounded-xl border border-gray-200 bg-white shadow-sm">
+	<div class="p-0">
+		{% if cart_settings.enable_checkout %}
+			<a
+				href="/checkout"
+				class="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white no-underline
+					   hover:bg-primary/90 hover:text-white focus:outline-none focus:ring-2 focus:ring-primary/40 transition"
+			>
+				{{ _("Checkout") }}
+				<svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+			</a>
+		{% else %}
+			<div class="p-5 text-center">
+				<h3 class="text-lg font-semibold text-gray-800 mb-2">{{ _("Checkout Unavailable") }}</h3>
+				<p class="text-sm text-gray-500">{{ _("We're sorry, but checkout is currently unavailable. Please contact us for assistance.") }}</p>
+				{% if cart_settings.contact_info %}
+					<p class="text-sm text-gray-500 mt-2">{{ _("Contact us at:") }} {{ cart_settings.contact_info }}</p>	
+				{% endif %}
+				
+					<p class="text-sm text-gray-500 mt-2">
+						<a href="/contact" class="text-blue-600 hover:underline">
+							{{ _("Contact Page") }}
+						</a>
+					</p>
+			</div> 
+			<!-- <button
+				type="button"
+				class="btn-request-for-quotation w-full rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-white
+					   hover:bg-primary/90 focus:outline-none focus:ring-2 focus:ring-primary/40 transition"
+			>
+				{{ _("Request for Quote") }}
+			</button> -->
+		{% endif %}
+	</div>
+</div>

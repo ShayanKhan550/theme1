@@ -1,0 +1,89 @@
+{% extends "theme1/templates/webshop/base.html" %}
+
+{% block header_actions %}
+{% endblock %}
+
+{% block content %}
+{% from "theme1/templates/includes/macros.html" import item_name_and_description %}
+
+<section class="bg-[#FAF9F6] py-10 lg:py-16 min-h-[70vh]">
+	<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+		<div id="cart-page-alert" class="alert alert-danger d-none mb-6 p-4 bg-red-50 border border-red-200 text-xs text-red-700" role="alert"></div>
+
+		{# Page Header #}
+		<div class="flex items-end justify-between mb-8 pb-4 border-b border-[#E8E6E1]">
+			<div>
+				<span class="text-[10px] uppercase tracking-widest text-[#777777] font-semibold block mb-1">Maison Bag</span>
+				<h1 class="font-display text-3xl sm:text-4xl font-normal text-[#0F0F0F] tracking-tight">Shopping Bag</h1>
+			</div>
+			<a href="/shop" class="text-xs uppercase tracking-widest font-semibold text-[#0F0F0F] hover:text-[#777777] underline underline-offset-4 transition-colors">
+				Continue Browsing
+			</a>
+		</div>
+
+		{% if doc.items %}
+			<div class="cart-container">
+				<div class="webshop-cart-page mb-6">
+					<div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+						
+						{# Left section: Items List #}
+						<div class="lg:col-span-8 space-y-4">
+							<div id="cart-error" class="hidden p-3 bg-red-50 border border-red-200 text-xs text-red-700 mb-4" style="display: none;"></div>
+
+							<div class="cart-items space-y-4">
+								{% include "theme1/templates/includes/cart/cart_items.html" %}
+							</div>
+
+							{% if cart_settings.enable_checkout or cart_settings.show_price_in_quotation %}
+								<div class="cart-tax-items mt-6 bg-[#FFFFFF] border border-[#E8E6E1] p-5 shadow-sm">
+									{% include "theme1/templates/includes/cart/cart_items_total.html" %}
+								</div>
+							{% endif %}
+						</div>
+
+						{# Right section: Order Summary & Checkout Action #}
+						<div class="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
+							<div class="bg-[#F5F4F0] p-6 border border-[#E8E6E1] shadow-sm space-y-5">
+								<h3 class="font-display text-lg font-normal text-[#0F0F0F] border-b border-[#E8E6E1] pb-3">
+									Summary &amp; Checkout
+								</h3>
+
+								<div class="payment-summary">
+									{% include "theme1/templates/includes/cart/cart_payment_summary.html" %}
+								</div>
+
+								<div class="place-order pt-3 border-t border-[#E8E6E1]">
+									{% include "theme1/templates/includes/cart/place_order.html" %}
+								</div>
+							</div>
+
+							{# Assurance Box #}
+							<div class="p-4 bg-[#FFFFFF] border border-[#E8E6E1] shadow-sm space-y-2 text-[11px] text-[#5A5A5A]">
+								<p class="font-semibold text-[#0F0F0F] uppercase tracking-wider text-[10px]">Atelier Protection</p>
+								<p>• Complimentary global express courier delivery.</p>
+								<p>• 30-day doorstep returns and exchanges included.</p>
+							</div>
+						</div>
+
+					</div>
+				</div>
+			</div>
+		{% else %}
+			<div class="py-20 text-center max-w-md mx-auto bg-[#FFFFFF] border border-[#E8E6E1] p-8 shadow-sm">
+				<svg class="w-12 h-12 text-[#D8D6D0] mx-auto mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+				<h2 class="text-xl font-normal uppercase tracking-wide text-[#0F0F0F]">Your Bag is Empty</h2>
+				<p class="text-xs text-[#777777] mt-1 mb-6">Looks like you have not selected any editions yet. Explore our curated collections.</p>
+				<a href="/shop" class="inline-block px-7 py-3 bg-[#0F0F0F] text-white text-[11px] font-semibold uppercase tracking-widest hover:bg-[#2A2A2A] transition-colors">
+					Explore Collection
+				</a>
+			</div>
+		{% endif %}
+
+	</div>
+</section>
+
+{{ include_script("frappe-web.bundle.js") }}
+{{ include_script("controls.bundle.js") }}
+{{ include_script("dialog.bundle.js") }}
+<script src="/assets/theme1/js/shopping_cart.js?v={{ build_version }}" type="text/javascript"></script>
+{% endblock %}

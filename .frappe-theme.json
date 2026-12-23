@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "manifest_type": "frappe_website_theme",
+  "app": "theme1",
+  "theme": "Theme1",
+  "module": "Theme1",
+  "home_page": "storefront-home",
+  "activate_on_install": true,
+  "css_variables": {
+    "primary_color": "--theme1-primary",
+    "text_color": "--theme1-text",
+    "light_color": "--theme1-light",
+    "dark_color": "--theme1-dark",
+    "background_color": "--theme1-background"
+  },
+  "defaults": {
+    "google_font": "Poppins",
+    "font_properties": "wght@300;400;500;600;700",
+    "font_size": "15px",
+    "primary_color": "#0F0F0F",
+    "text_color": "#1A1C1A",
+    "light_color": "#F4F3F1",
+    "dark_color": "#0F0F0F",
+    "background_color": "#FAF9F6",
+    "button_rounded_corners": 0,
+    "button_shadows": 0,
+    "button_gradients": 0
+  }
+}

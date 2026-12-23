@@ -1,0 +1,186 @@
+{
+ "actions": [],
+ "autoname": "autoincrement",
+ "creation": "2026-02-25 13:06:52.954846",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "session_key",
+  "user",
+  "order_type",
+  "sales_order",
+  "net_total",
+  "coupon_code",
+  "column_break_aebc",
+  "party_name",
+  "customer_name",
+  "quotation",
+  "status",
+  "grand_total",
+  "referral_sales_partner",
+  "items_section",
+  "items",
+  "section_break_hqgv",
+  "customer_address",
+  "address_display",
+  "column_break_jqel",
+  "contact_person",
+  "contact_display",
+  "contact_mobile",
+  "contact_email"
+ ],
+ "fields": [
+  {
+   "fieldname": "session_key",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Session Key",
+   "reqd": 1
+  },
+  {
+   "default": "Open",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "Open\nOrdered\nAbandoned"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Items",
+   "options": "Webshop Cart Item"
+  },
+  {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "label": "Quotation",
+   "options": "Quotation"
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order",
+   "options": "Sales Order"
+  },
+  {
+   "fieldname": "party_name",
+   "fieldtype": "Data",
+   "label": "Customer"
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name"
+  },
+  {
+   "default": "Shopping Cart",
+   "fieldname": "order_type",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Order Type"
+  },
+  {
+   "fieldname": "column_break_aebc",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "items_section",
+   "fieldtype": "Section Break",
+   "label": "Items"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "User"
+  },
+  {
+   "fieldname": "net_total",
+   "fieldtype": "Float",
+   "label": "Net Total"
+  },
+  {
+   "fieldname": "grand_total",
+   "fieldtype": "Float",
+   "label": "Grand Total"
+  },
+  {
+   "fieldname": "section_break_hqgv",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "customer_address",
+   "fieldtype": "Data",
+   "label": "Customer Address"
+  },
+  {
+   "fieldname": "address_display",
+   "fieldtype": "Text Editor",
+   "label": "Address"
+  },
+  {
+   "fieldname": "column_break_jqel",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contact_person",
+   "fieldtype": "Link",
+   "label": "Contact Person",
+   "options": "Contact"
+  },
+  {
+   "fieldname": "contact_display",
+   "fieldtype": "Small Text",
+   "label": "Contact"
+  },
+  {
+   "fieldname": "contact_mobile",
+   "fieldtype": "Small Text",
+   "label": "Mobile No"
+  },
+  {
+   "fieldname": "contact_email",
+   "fieldtype": "Data",
+   "label": "Contact Email"
+  },
+  {
+   "fieldname": "coupon_code",
+   "fieldtype": "Link",
+   "label": "Coupon",
+   "options": "Coupon Code"
+  },
+  {
+   "fieldname": "referral_sales_partner",
+   "fieldtype": "Link",
+   "label": "Referral Sales Partner",
+   "options": "Sales Partner"
+  }
+ ],
+ "links": [],
+ "modified": "2026-03-10 13:27:06.075073",
+ "modified_by": "Administrator",
+ "module": "Theme1",
+ "name": "Webshop Cart",
+ "naming_rule": "Autoincrement",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "read": 1,
+   "role": "Guest",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "System Manager",
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

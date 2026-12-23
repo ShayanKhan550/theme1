@@ -1,0 +1,61 @@
+{% set active_theme = (theme and theme.name) or frappe.db.get_single_value("Website Settings", "website_theme") %}
+{% if active_theme == "Theme3" %}
+{% include "theme3/theme3/web_template/storefront_promotion_banner/storefront_promotion_banner.html" %}
+{% elif active_theme == "Theme2" %}
+{% include "theme2/theme2/web_template/storefront_promotion_banner/storefront_promotion_banner.html" %}
+{% elif active_theme == "Webshop Theme" %}
+{% include "webshop_theme/webshop_theme/web_template/storefront_promotion_banner/storefront_promotion_banner.html" %}
+{% else %}
+{# ---------- Promotional Statement Banner / Manifesto (Stitch Screen 1) ---------- #}
+<section class="w-full bg-[#0F0F0F] text-white overflow-hidden border-b border-[#E8E6E1]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-14">
+    <div class="grid grid-cols-1 lg:grid-cols-12 min-h-[480px] border border-white/10 bg-[#161616] overflow-hidden shadow-2xl">
+      
+      {# Left Editorial Visual with Quote Overlay #}
+      <div class="lg:col-span-6 relative aspect-square lg:aspect-auto h-full overflow-hidden bg-[#1C1B1B]">
+        <img class="w-full h-full object-cover object-center hover:scale-105 transition-transform duration-1000 ease-out"
+             src="{{ (background_image | replace(' ', '%20')) if background_image else '/files/J9A0654-scaled.webp' }}"
+             alt="Archival Monograph Editorial"
+             loading="lazy">
+        <div class="absolute bottom-6 left-6 bg-[#0F0F0F]/80 backdrop-blur-md p-4 max-w-xs border border-white/10 shadow-xl">
+          <p class="text-[9px] uppercase tracking-widest text-[#C2A676] font-semibold">ARCHIVAL MONOGRAPH 03</p>
+          <p class="text-xs text-white/90 font-serif italic mt-1 leading-relaxed">
+            “Architecture is not only what stands, but what we wear within it.”
+          </p>
+        </div>
+      </div>
+
+      {# Right Editorial Typography & Manifest #}
+      <div class="lg:col-span-6 p-8 sm:p-12 lg:p-14 flex flex-col justify-center space-y-6 bg-[#161616]">
+        
+        <div class="flex items-center gap-3">
+          <span class="w-8 h-[1px] bg-[#C2A676]"></span>
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-[#C2A676]">
+            {{ eyebrow or "MONO-MATERIAL MANIFESTO" }}
+          </span>
+        </div>
+
+        <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-normal text-white leading-tight tracking-tight">
+          {{ title or "THE PURSUIT OF RESTRAINT." }}
+        </h2>
+
+        <p class="text-sm sm:text-base text-white/70 max-w-lg leading-relaxed font-light">
+          {{ description or "Made to outlast trends with mono-material compositions. Every piece is constructed without mixed synthetics, ensuring 100% circularity and heirloom-grade longevity." }}
+        </p>
+
+        <div class="pt-2 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <a class="h-[52px] px-8 bg-[#FAF9F6] text-[#0F0F0F] text-[11px] font-semibold uppercase tracking-widest inline-flex items-center justify-center hover:bg-white hover:shadow-lg transition-all"
+             href="{{ button_url or '/shop' }}">
+            {{ button_label or "Shop The Capsule" }}
+          </a>
+          <span class="text-xs text-[#777777] italic">
+            Limited run of 120 numbered units worldwide.
+          </span>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endif %}

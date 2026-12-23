@@ -1,0 +1,205 @@
+{# ---------- Theme 1: Native App-Style Mobile Left Drawer (Bitetoo / Architectural Luxury) ---------- #}
+{% set current_path = (frappe.request.path if frappe and frappe.request else "") %}
+{% set is_logged_in = frappe.session.user and frappe.session.user != "Guest" %}
+{% set user_full_name = frappe.db.get_value("User", frappe.session.user, "full_name") or frappe.session.user if is_logged_in else "Guest Collector" %}
+{% set user_abbr = frappe.utils.get_abbr(user_full_name) if is_logged_in else "G" %}
+{% set wish_count = frappe.db.count("Wishlist Item", {"parent": frappe.session.user}) if is_logged_in else 0 %}
+{% set brand_logo = frappe.db.get_single_value("Website Settings", "banner_image") %}
+{% set app_name = frappe.db.get_single_value("Website Settings", "app_name") or "ATELIER" %}
+{% set whatsapp_number = frappe.db.get_single_value("Webshop Settings", "whatsapp_number") or "+92 326 5623076" %}
+
+<div id="mobile-app-drawer-backdrop"
+     class="hidden fixed inset-0 z-50 bg-[#0F0F0F]/60 backdrop-blur-sm transition-opacity duration-300"
+     onclick="closeMobileAppDrawer()"
+     aria-hidden="true"></div>
+
+<aside id="mobile-app-drawer"
+       class="fixed inset-y-0 left-0 w-[86vw] max-w-[340px] z-50 bg-[#FAF9F6] text-[#0F0F0F] shadow-2xl flex flex-col justify-between transform -translate-x-full transition-transform duration-300 ease-out border-r border-[#E8E6E1]"
+       role="dialog"
+       aria-modal="true"
+       aria-label="Mobile Navigation Drawer">
+  
+  {# Top Bar: Logo & Close #}
+  <div class="p-4 sm:p-5 flex items-center justify-between border-b border-[#E8E6E1] bg-[#F4F3F1]">
+    <a href="/" class="flex items-center gap-2" onclick="closeMobileAppDrawer()" style="text-decoration: none !important;">
+      {% if brand_logo %}
+        <img src="{{ brand_logo }}" alt="{{ app_name }}" class="h-6 w-auto object-contain">
+      {% else %}
+        <span class="text-xs font-bold tracking-widest text-[#0F0F0F] uppercase">{{ app_name }}</span>
+      {% endif %}
+      <span class="text-[8px] font-mono px-2 py-0.5 bg-[#0F0F0F] text-white font-bold uppercase tracking-wider">App</span>
+    </a>
+    <button type="button"
+            onclick="closeMobileAppDrawer()"
+            class="w-8 h-8 rounded-full bg-[#E9E8E5] hover:bg-[#E3E2E0] text-[#777777] hover:text-[#0F0F0F] flex items-center justify-center transition-colors cursor-pointer"
+            aria-label="Close menu">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  {# Scrollable Body #}
+  <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-5 divide-y divide-[#E8E6E1]">
+    
+    {# User Profile Card (Bitetoo App Look) #}
+    <div class="p-3.5 bg-[#FFFFFF] border border-[#E8E6E1] flex items-center justify-between gap-3 shadow-2xs">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 bg-[#0F0F0F] text-white flex items-center justify-center font-bold text-xs uppercase shrink-0">
+          {{ user_abbr }}
+        </div>
+        <div class="min-w-0">
+          <p class="text-[9px] uppercase font-bold tracking-widest text-[#777777]">
+            {{ "Atelier Member" if is_logged_in else "Welcome Collector" }}
+          </p>
+          <p class="text-xs sm:text-sm font-bold text-[#0F0F0F] truncate">
+            {{ user_full_name }}
+          </p>
+        </div>
+      </div>
+      {% if is_logged_in %}
+        <a href="/my-account" onclick="closeMobileAppDrawer()" class="shrink-0 px-2.5 py-1.5 bg-[#F4F3F1] hover:bg-[#E9E8E5] text-[10px] font-bold uppercase tracking-wider text-[#0F0F0F] border border-[#E8E6E1] transition-all" style="text-decoration: none !important;">
+          Manage
+        </a>
+      {% else %}
+        <a href="/login" onclick="closeMobileAppDrawer()" class="shrink-0 px-3 py-1.5 bg-[#0F0F0F] text-white text-[10px] font-bold uppercase tracking-widest hover:bg-[#2A2A2A] transition-all" style="text-decoration: none !important;">
+          Sign In
+        </a>
+      {% endif %}
+    </div>
+
+    {# Drawer Search Bar #}
+    <div class="pt-4">
+      <form action="/shop" method="get" class="relative flex items-center">
+        <svg class="w-4 h-4 absolute left-3 text-[#777777]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <input name="q" class="w-full pl-9 pr-3 py-2 bg-[#FFFFFF] border border-[#E8E6E1] text-xs text-[#0F0F0F] placeholder:text-[#777777] focus:outline-none focus:border-[#0F0F0F] transition-colors" placeholder="Search archive, silhouettes..." type="text">
+      </form>
+    </div>
+
+    {# Main App Navigation Links #}
+    <div class="pt-4 space-y-1">
+      <p class="px-2 text-[9px] font-bold uppercase tracking-widest text-[#777777] mb-2 font-mono">CURATED ARCHIVE</p>
+      
+      <a href="/" onclick="closeMobileAppDrawer()" class="flex items-center justify-between px-3 py-2.5 text-xs font-bold text-[#0F0F0F] hover:bg-[#FFFFFF] transition-colors" style="text-decoration: none !important;">
+        <div class="flex items-center gap-3">
+          <span class="w-7 h-7 bg-[#F4F3F1] flex items-center justify-center text-[#0F0F0F]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          </span>
+          <span class="uppercase tracking-wider">Home Exhibition</span>
+        </div>
+        <span class="text-xs text-[#777777]">→</span>
+      </a>
+
+      <a href="/shop" onclick="closeMobileAppDrawer()" class="flex items-center justify-between px-3 py-2.5 text-xs font-bold text-[#0F0F0F] hover:bg-[#FFFFFF] transition-colors" style="text-decoration: none !important;">
+        <div class="flex items-center gap-3">
+          <span class="w-7 h-7 bg-[#F4F3F1] flex items-center justify-center text-[#0F0F0F]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="7" height="7" x="3" y="3"/><rect width="7" height="7" x="14" y="3"/><rect width="7" height="7" x="14" y="14"/><rect width="7" height="7" x="3" y="14"/></svg>
+          </span>
+          <span class="uppercase tracking-wider">Full Catalogue</span>
+        </div>
+        <span class="text-xs text-[#777777]">→</span>
+      </a>
+
+      {# Category Links with Submenu #}
+      <div class="py-1">
+        <p class="px-3 py-1.5 text-[9px] font-mono uppercase tracking-widest text-[#777777]">DISCIPLINES</p>
+        <div class="grid grid-cols-2 gap-2 px-1 pt-1">
+          <a href="/shop?category=Men" onclick="closeMobileAppDrawer()" class="p-2.5 bg-[#FFFFFF] hover:bg-[#0F0F0F] hover:text-white border border-[#E8E6E1] text-[11px] font-bold uppercase tracking-wider text-[#0F0F0F] flex items-center justify-between transition-colors" style="text-decoration: none !important;">
+            <span>Men</span>
+            <span class="text-[9px] opacity-60">01</span>
+          </a>
+          <a href="/shop?category=Women" onclick="closeMobileAppDrawer()" class="p-2.5 bg-[#FFFFFF] hover:bg-[#0F0F0F] hover:text-white border border-[#E8E6E1] text-[11px] font-bold uppercase tracking-wider text-[#0F0F0F] flex items-center justify-between transition-colors" style="text-decoration: none !important;">
+            <span>Women</span>
+            <span class="text-[9px] opacity-60">02</span>
+          </a>
+          <a href="/shop?category=Kids" onclick="closeMobileAppDrawer()" class="p-2.5 bg-[#FFFFFF] hover:bg-[#0F0F0F] hover:text-white border border-[#E8E6E1] text-[11px] font-bold uppercase tracking-wider text-[#0F0F0F] flex items-center justify-between transition-colors" style="text-decoration: none !important;">
+            <span>Kids</span>
+            <span class="text-[9px] opacity-60">03</span>
+          </a>
+          <a href="/shop?category=Accessories" onclick="closeMobileAppDrawer()" class="p-2.5 bg-[#FFFFFF] hover:bg-[#0F0F0F] hover:text-white border border-[#E8E6E1] text-[11px] font-bold uppercase tracking-wider text-[#0F0F0F] flex items-center justify-between transition-colors" style="text-decoration: none !important;">
+            <span>Objects</span>
+            <span class="text-[9px] opacity-60">04</span>
+          </a>
+        </div>
+      </div>
+
+      <a href="/wishlist" onclick="closeMobileAppDrawer()" class="flex items-center justify-between px-3 py-2.5 text-xs font-bold text-[#0F0F0F] hover:bg-[#FFFFFF] transition-colors" style="text-decoration: none !important;">
+        <div class="flex items-center gap-3">
+          <span class="w-7 h-7 bg-[#F4F3F1] flex items-center justify-center text-[#D3122A]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          </span>
+          <span class="uppercase tracking-wider">Curated Wishlist</span>
+        </div>
+        <span class="px-2 py-0.5 bg-[#0F0F0F] text-white text-[9px] font-bold">{{ wish_count }}</span>
+      </a>
+
+      <a href="/my-orders" onclick="closeMobileAppDrawer()" class="flex items-center justify-between px-3 py-2.5 text-xs font-bold text-[#0F0F0F] hover:bg-[#FFFFFF] transition-colors" style="text-decoration: none !important;">
+        <div class="flex items-center gap-3">
+          <span class="w-7 h-7 bg-[#F4F3F1] flex items-center justify-center text-[#0F0F0F]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 16h6M19 13v6M21 10V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l2-1.14"/></svg>
+          </span>
+          <span class="uppercase tracking-wider">Acquisitions &amp; Orders</span>
+        </div>
+        <span class="text-xs text-[#777777]">→</span>
+      </a>
+    </div>
+
+    {# Support & WhatsApp Action Card (Bitetoo Style) #}
+    <div class="pt-4">
+      <div class="p-3.5 bg-[#FFFFFF] border border-[#E8E6E1] space-y-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+          <span class="text-[9px] font-bold uppercase tracking-widest text-[#10B981]">Direct Atelier Concierge</span>
+        </div>
+        <p class="text-xs text-[#5A5A5A] leading-relaxed">
+          Need sizing advice or private styling guidance? Our atelier team is available directly on WhatsApp.
+        </p>
+        <a href="https://wa.me/{{ whatsapp_number | replace(' ', '') | replace('+', '') }}?text=Hello%20Atelier,%20I%20inquire%20about%20a%20piece"
+           target="_blank" rel="noopener noreferrer"
+           class="w-full py-2.5 px-3 bg-[#0F0F0F] hover:bg-[#2A2A2A] text-white text-xs font-bold uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition-all"
+           style="text-decoration: none !important;">
+          <svg class="w-4 h-4 fill-[#25D366]" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.711 2.598 2.666-.699c.974.532 1.84.814 2.8.814 3.182 0 5.768-2.587 5.768-5.766.001-3.182-2.585-5.77-5.774-5.77zm0 10.334c-.887 0-1.748-.25-2.488-.718l-.178-.108-1.579.414.421-1.54-.117-.187c-.503-.804-.768-1.737-.767-2.695.001-2.738 2.228-4.965 4.968-4.965 2.741 0 4.968 2.227 4.968 4.967 0 2.738-2.227 4.967-4.969 4.967z"/></svg>
+          <span>Concierge on WhatsApp</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  {# Drawer Bottom Footer #}
+  <div class="p-4 border-t border-[#E8E6E1] bg-[#F4F3F1] flex items-center justify-between text-[10px] uppercase tracking-wider text-[#777777]">
+    <span>© 2026 {{ app_name }}</span>
+    {% if is_logged_in %}
+      <a href="/logout" class="text-[#D3122A] font-bold" onclick="closeMobileAppDrawer()" style="text-decoration: none !important;">Log Out</a>
+    {% else %}
+      <a href="/about" class="hover:text-[#0F0F0F]" onclick="closeMobileAppDrawer()" style="text-decoration: none !important;">Monograph</a>
+    {% endif %}
+  </div>
+
+</aside>
+
+<script>
+  function openMobileAppDrawer() {
+    const drawer = document.getElementById('mobile-app-drawer');
+    const backdrop = document.getElementById('mobile-app-drawer-backdrop');
+    if (drawer && backdrop) {
+      backdrop.classList.remove('hidden');
+      setTimeout(() => {
+        backdrop.style.opacity = '1';
+        drawer.style.transform = 'translateX(0)';
+      }, 10);
+      document.body.style.overflow = 'hidden';
+    }
+  }
+
+  function closeMobileAppDrawer() {
+    const drawer = document.getElementById('mobile-app-drawer');
+    const backdrop = document.getElementById('mobile-app-drawer-backdrop');
+    if (drawer && backdrop) {
+      drawer.style.transform = 'translateX(-100%)';
+      backdrop.style.opacity = '0';
+      setTimeout(() => {
+        backdrop.classList.add('hidden');
+        document.body.style.overflow = '';
+      }, 300);
+    }
+  }
+</script>

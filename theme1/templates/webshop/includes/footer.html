@@ -1,0 +1,127 @@
+{% set active_theme = (theme and theme.name) or frappe.db.get_single_value("Website Settings", "website_theme") %}
+{% if active_theme == "Theme3" %}
+  {% include "theme3/templates/webshop/includes/footer.html" %}
+{% elif active_theme == "Theme2" %}
+  {% include "theme2/templates/webshop/includes/footer.html" %}
+{% elif active_theme == "Webshop Theme" %}
+  {% include "webshop_theme/templates/webshop/includes/footer.html" %}
+{% else %}
+{% set ws = frappe.get_doc("Website Settings", "Website Settings") if frappe else None %}
+{% set app_name = (ws.app_name if ws and ws.app_name else "ATELIER") %}
+{% set copyright_text = (ws.copyright if ws and ws.copyright else "© " ~ frappe.utils.nowdate()[:4] ~ " " ~ app_name ~ " INC. All Rights Reserved.") %}
+
+{# ---------- Customer Value Signals / Trust Bar (Stitch Screen 1) ---------- #}
+<section class="w-full bg-[#E9E8E5] py-10 border-t border-b border-[#E8E6E1]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="flex items-start gap-3.5 p-2">
+        <svg class="w-7 h-7 text-[#0F0F0F] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect width="16" height="13" x="1" y="3" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+        <div>
+          <h4 class="text-[11px] font-semibold uppercase tracking-wider text-[#0F0F0F]">Complimentary Courier</h4>
+          <p class="text-xs text-[#5A5A5A] mt-0.5">Carbon-neutral delivery on all orders exceeding $150.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3.5 p-2">
+        <svg class="w-7 h-7 text-[#0F0F0F] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        <div>
+          <h4 class="text-[11px] font-semibold uppercase tracking-wider text-[#0F0F0F]">Conscious Sourcing</h4>
+          <p class="text-xs text-[#5A5A5A] mt-0.5">100% certified organic, deadstock, or closed-loop fibers.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3.5 p-2">
+        <svg class="w-7 h-7 text-[#0F0F0F] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+        <div>
+          <h4 class="text-[11px] font-semibold uppercase tracking-wider text-[#0F0F0F]">Extended 30-Day Returns</h4>
+          <p class="text-xs text-[#5A5A5A] mt-0.5">Complimentary doorstep pickup anywhere worldwide.</p>
+        </div>
+      </div>
+      <div class="flex items-start gap-3.5 p-2">
+        <svg class="w-7 h-7 text-[#0F0F0F] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        <div>
+          <h4 class="text-[11px] font-semibold uppercase tracking-wider text-[#0F0F0F]">Personal Concierge</h4>
+          <p class="text-xs text-[#5A5A5A] mt-0.5">Styling appointments and garment care consultations on demand.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ---------- Main Maison Footer (Stitch Screen 1) ---------- #}
+<footer class="w-full bg-[#F4F3F1] pt-16 pb-12 text-[#0F0F0F]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10 lg:gap-12">
+      
+      {# Brand Statement & Dispatch Form #}
+      <div class="lg:col-span-2 flex flex-col gap-4 pr-0 lg:pr-8">
+        <div class="text-xl font-semibold tracking-widest uppercase text-[#0F0F0F]">
+          {{ app_name }}
+        </div>
+        <p class="text-xs sm:text-sm text-[#5A5A5A] leading-relaxed max-w-md">
+          An international multi-tenant maison dedicated to architectural discipline, uncompromising material craft, and curated living objects. Built on quiet authority and deliberate restraint.
+        </p>
+        <div class="mt-2">
+          <div class="text-[11px] font-semibold uppercase tracking-widest text-[#0F0F0F] mb-2">
+            Stay in the loop with curated drops
+          </div>
+          <form class="flex items-center gap-0 max-w-md" onsubmit="event.preventDefault(); alert('Thank you for subscribing.');">
+            <input class="w-full bg-[#FAF9F6] border border-[#E8E6E1] px-4 py-2.5 text-xs text-[#0F0F0F] placeholder:text-[#777777] focus:outline-none" placeholder="Your email address" type="email" required>
+            <button class="bg-[#0F0F0F] text-white px-5 py-2.5 text-[11px] font-semibold uppercase tracking-widest hover:bg-[#2A2A2A] transition-colors flex-shrink-0" type="submit">
+              Subscribe
+            </button>
+          </form>
+        </div>
+      </div>
+
+      {# Col 1: Shop #}
+      <div class="flex flex-col gap-2.5">
+        <span class="text-[11px] font-semibold uppercase tracking-widest text-[#0F0F0F] mb-1">Shop</span>
+        <a class="text-xs text-[#5A5A5A] hover:text-[#0F0F0F] transition-colors" href="/shop">All Collections</a>
+        <a class="text-xs text-[#5A5A5A] hover:text-[#0F0F0F] transition-colors" href="/shop?category=Outerwear">Outerwear &amp; Coats</a>
+        <a class="text-xs text-[#5A5A5A] hover:text-[#0F0F0F] transition-colors" href="/shop?category=Knitwear">Cashmere &amp; Knitwear</a>
+        <a class="text-xs text-[#5A5A5A] hover:text-[#0F0F0F] transition-colors" href="/shop?category=Living">Living Objects &amp; Ceramics</a>
+        <a class="text-xs text-[#5A5A5A] hover:text-[#0F0F0F] transition-colors" href="/shop?sort=discount">Archive &amp; Sale</a>
+      </div>
+
+      {# Col 2: Client Care #}
+      <div class="flex flex-col gap-2.5">
+        <span class="text-[11px] font-semibold uppercase tracking-widest text-[#0F0F0F] mb-1">Client Care</span>
+        <a class="text-xs text-[#5A5A5A] hover:text-[#0F0F0F] transition-colors" href="/contact">Client Services</a>
+        <a class="text-xs text-[#5A5A5A] hover:text-[#0F0F0F] transition-colors" href="/shipping-and-returns">Shipping &amp; Returns</a>
+        <a class="text-xs text-[#5A5A5A] hover:text-[#0F0F0F] transition-colors" href="/my-orders">Order Tracking</a>
+        <a class="text-xs text-[#5A5A5A] hover:text-[#0F0F0F] transition-colors" href="/faqs">Material Care Guide</a>
+        <a class="text-xs text-[#5A5A5A] hover:text-[#0F0F0F] transition-colors" href="/faqs">Frequently Asked Questions</a>
+      </div>
+
+      {# Col 3: Company #}
+      <div class="flex flex-col gap-2.5">
+        <span class="text-[11px] font-semibold uppercase tracking-widest text-[#0F0F0F] mb-1">Company</span>
+        <a class="text-xs text-[#5A5A5A] hover:text-[#0F0F0F] transition-colors" href="/about">Our Philosophy</a>
+        <a class="text-xs text-[#5A5A5A] hover:text-[#0F0F0F] transition-colors" href="/about">Sustainability</a>
+        <a class="text-xs text-[#5A5A5A] hover:text-[#0F0F0F] transition-colors" href="/terms">Terms of Service</a>
+        <a class="text-xs text-[#5A5A5A] hover:text-[#0F0F0F] transition-colors" href="/privacy">Privacy Protocols</a>
+        <a class="text-xs text-[#5A5A5A] hover:text-[#0F0F0F] transition-colors" href="/contact">Press &amp; Inquiries</a>
+      </div>
+
+    </div>
+
+    {# Bottom Bar with Payment Icons & Attribution #}
+    <div class="mt-14 pt-8 border-t border-[#E8E6E1] flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-3 text-[#5A5A5A]">
+        <span class="text-[10px] uppercase tracking-wider font-semibold">Payment Accepted:</span>
+        <div class="flex flex-wrap items-center gap-1.5 text-[9px] uppercase tracking-widest font-mono text-[#5A5A5A]">
+          <span class="px-2 py-1 bg-[#FAF9F6] border border-[#E8E6E1]">Apple Pay</span>
+          <span class="px-2 py-1 bg-[#FAF9F6] border border-[#E8E6E1]">Visa</span>
+          <span class="px-2 py-1 bg-[#FAF9F6] border border-[#E8E6E1]">Mastercard</span>
+          <span class="px-2 py-1 bg-[#FAF9F6] border border-[#E8E6E1]">Amex</span>
+          <span class="px-2 py-1 bg-[#FAF9F6] border border-[#E8E6E1]">Klarna</span>
+          <span class="px-2 py-1 bg-[#FAF9F6] border border-[#E8E6E1]">PayPal</span>
+        </div>
+      </div>
+      <div class="flex flex-col md:flex-row items-center gap-4 text-[10px] text-[#777777] uppercase tracking-widest">
+        <span>{{ copyright_text }}</span>
+        <span class="text-[#0F0F0F] font-semibold">Powered by Atelier Engine</span>
+      </div>
+    </div>
+  </div>
+</footer>
+{% endif %}

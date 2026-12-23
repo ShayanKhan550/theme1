@@ -1,0 +1,14 @@
+{
+ "doctype": "Web Template",
+ "name": "Storefront Hero Slider",
+ "module": "Theme1",
+ "standard": 1,
+ "type": "Section",
+ "template": "",
+ "fields": [
+  {"fieldname": "slideshow", "fieldtype": "Link", "label": "Website Slideshow", "options": "Website Slideshow", "reqd": 1},
+  {"fieldname": "eyebrow", "fieldtype": "Data", "label": "Eyebrow Text", "default": "New Collection"},
+  {"fieldname": "button_label", "fieldtype": "Data", "label": "Button Label", "default": "Shop now"},
+  {"fieldname": "autoplay_seconds", "fieldtype": "Int", "label": "Autoplay Seconds", "default": "6"}
+ ]
+}

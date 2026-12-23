@@ -1,0 +1,289 @@
+{% extends "theme1/templates/webshop/base.html" %}
+
+{% block title %} {{ title }} {% endblock %}
+
+{% block content %}
+{% set cart_settings = shopping_cart.cart_settings %}
+{% set product_info = shopping_cart.product_info %}
+{% set price_info = product_info.get('price') or {} %}
+
+<div class="w-full bg-[#FAF9F6]">
+
+  {# ---------- BREADCRUMBS & METADATA (Stitch Screen 3) ---------- #}
+  <section class="w-full bg-[#F4F3F1] border-b border-[#E8E6E1] py-3.5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3 text-[11px] font-semibold uppercase tracking-wider text-[#5A5A5A]">
+      <nav aria-label="Breadcrumb" class="flex items-center gap-2">
+        <a class="hover:text-[#0F0F0F] transition-colors" href="/">Home</a>
+        <span class="text-[#D8D6D0]">/</span>
+        <a class="hover:text-[#0F0F0F] transition-colors" href="/shop">Shop</a>
+        {% if doc.item_group %}
+          <span class="text-[#D8D6D0]">/</span>
+          <a class="hover:text-[#0F0F0F] transition-colors" href="/shop?category={{ doc.item_group | urlencode }}">{{ doc.item_group }}</a>
+        {% endif %}
+        <span class="text-[#D8D6D0]">/</span>
+        <span class="text-[#0F0F0F]">{{ doc.web_item_name or doc.item_name }}</span>
+      </nav>
+      <div class="hidden sm:flex items-center gap-3 text-[#777777]">
+        <span>Ref. #{{ doc.item_code }}</span>
+        <span class="w-1 h-1 rounded-full bg-[#D8D6D0]"></span>
+        <span class="text-[#715B32] font-semibold">Édition Permanente</span>
+      </div>
+    </div>
+  </section>
+
+  {# ---------- MAIN PRODUCT HERO: 58% GALLERY / 42% CONSOLE (Stitch Screen 3) ---------- #}
+  <section class="w-full py-10 lg:py-14 bg-[#FAF9F6]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start" itemscope itemtype="http://schema.org/Product">
+      
+      {# LEFT GALLERY (7 Cols ~ 58%) #}
+      <div class="lg:col-span-7 flex flex-col md:flex-row gap-4">
+        
+        {# Vertical Thumbnails #}
+        {% if slides %}
+          <div class="order-2 md:order-1 flex md:flex-col gap-2.5 flex-shrink-0 overflow-x-auto md:overflow-visible">
+            {% for item in slides %}
+              <button type="button"
+                      class="pdp-thumb relative w-16 md:w-20 aspect-[3/4] bg-[#F4F3F1] border border-[#E8E6E1] flex-shrink-0 focus:outline-none transition-all overflow-hidden {{ 'ring-1 ring-[#0F0F0F]' if loop.first else 'opacity-70 hover:opacity-100' }}"
+                      onclick="selectHeroImage('{{ item.image }}', this)">
+                <img class="w-full h-full object-cover" src="{{ item.image }}" alt="{{ item.heading or doc.item_name }}">
+                <span class="absolute bottom-1 left-1 bg-[#FAF9F6]/90 text-[#0F0F0F] text-[9px] font-mono px-1 font-semibold">0{{ loop.index }}</span>
+              </button>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {# Main Hero Image Stage #}
+        <div class="order-1 md:order-2 flex-1 relative bg-[#FFFFFF] border border-[#E8E6E1] shadow-md overflow-hidden group select-none">
+          
+          {# Badges #}
+          <div class="absolute top-3.5 left-3.5 z-20 flex flex-col gap-1.5 pointer-events-none">
+            <span class="px-2.5 py-0.5 bg-[#0F0F0F] text-white text-[9px] font-semibold uppercase tracking-widest">
+              Editor's Choice
+            </span>
+            <span class="px-2.5 py-0.5 bg-[#FAF9F6]/95 backdrop-blur-md text-[#0F0F0F] border border-[#E8E6E1] text-[9px] font-semibold uppercase tracking-widest shadow-sm">
+              100% Traceable
+            </span>
+          </div>
+
+          {# Zoom indicator #}
+          <div class="absolute top-3.5 right-3.5 z-20 flex items-center gap-1.5 bg-[#FAF9F6]/90 backdrop-blur-md px-2.5 py-1 text-[9px] uppercase tracking-wider text-[#777777] shadow-sm border border-[#E8E6E1]">
+            <svg class="w-3.5 h-3.5 text-[#0F0F0F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/><path d="M11 8v6M8 11h6"/></svg>
+            <span>Zoom</span>
+          </div>
+
+          {# Main Image Viewport #}
+          <div class="relative w-full aspect-[3/4] overflow-hidden bg-[#F4F3F1] cursor-crosshair">
+            <img id="primary-hero-image"
+                 src="{{ (slides[0].image if slides else none) or doc.website_image or '/assets/theme1/images/placeholder.svg' }}"
+                 alt="{{ doc.web_item_name or doc.item_name }}"
+                 class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                 itemprop="image" />
+          </div>
+
+          <div class="p-3 bg-[#F4F3F1] border-t border-[#E8E6E1] flex items-center justify-between text-[10px] text-[#777777] uppercase tracking-widest font-semibold">
+            <span class="flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-[#98D8CA]"></span>
+              Studio Lighting Calibrated
+            </span>
+            <span>Grade-A Provenance</span>
+          </div>
+
+        </div>
+
+      </div>
+
+      {# RIGHT PURCHASE CONSOLE (5 Cols ~ 42% Sticky) #}
+      <div class="lg:col-span-5 flex flex-col lg:sticky lg:top-28 gap-6">
+        
+        {# Header Info #}
+        <div class="flex flex-col gap-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] uppercase tracking-widest text-[#777777] font-semibold">
+              {{ doc.item_group or "ATELIER SIGNATURE COLLECTION" }}
+            </span>
+            <span class="text-[9px] uppercase tracking-wider px-2 py-0.5 bg-[#EFEEEB] text-[#715B32] font-semibold border border-[#E8E6E1]">
+              Limited Batch № 08
+            </span>
+          </div>
+
+          <h1 class="font-display text-3xl sm:text-4xl font-normal text-[#0F0F0F] tracking-tight leading-tight" itemprop="name">
+            {{ doc.web_item_name or doc.item_name }}
+          </h1>
+
+          {# Review Rating Summary #}
+          <div class="flex items-center gap-2 pt-1 text-xs">
+            <div class="flex items-center text-[#715B32]">
+              <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
+            </div>
+            <span class="font-bold text-[#0F0F0F]">4.9</span>
+            <span class="text-[#D8D6D0]">·</span>
+            <a href="#reviews-section" class="text-[11px] text-[#777777] underline underline-offset-4 hover:text-[#0F0F0F] transition-colors">
+              Read verified client reviews
+            </a>
+          </div>
+        </div>
+
+        {# Pricing & Installment Notice #}
+        <div class="p-4 bg-[#FFFFFF] border border-[#E8E6E1] shadow-sm flex flex-col gap-2">
+          <div class="flex items-baseline justify-between">
+            <div class="flex items-baseline gap-2">
+              <span class="font-display text-2xl sm:text-3xl font-bold text-[#0F0F0F]">
+                {{ price_info.formatted_price or price_info.formatted_rate or price_info.price or "$680.00" }}
+              </span>
+              <span class="text-xs text-[#777777] uppercase font-semibold">USD</span>
+            </div>
+            <div class="flex items-center gap-1.5 text-xs text-[#0F0F0F]">
+              <span class="w-2 h-2 rounded-full bg-[#98D8CA] inline-block animate-pulse"></span>
+              <span class="text-[10px] uppercase font-semibold tracking-wider">In Stock &amp; Ready to Ship</span>
+            </div>
+          </div>
+          <div class="text-[11px] text-[#5A5A5A] pt-1 border-t border-[#E8E6E1]/60 flex items-center gap-1">
+            <span>Or 4 interest-free installments of <strong class="text-[#0F0F0F]">25%</strong> with</span>
+            <span class="px-1.5 py-0.5 bg-[#FAF9F6] border border-[#E8E6E1] text-[9px] font-bold text-[#0F0F0F]">Klarna</span>
+            <span>or</span>
+            <span class="px-1.5 py-0.5 bg-[#FAF9F6] border border-[#E8E6E1] text-[9px] font-bold text-[#0F0F0F]">Afterpay</span>
+          </div>
+        </div>
+
+        {# Description / Story #}
+        {% if doc.description %}
+          <div class="text-xs sm:text-sm text-[#5A5A5A] leading-relaxed font-light">
+            {{ doc.description | safe }}
+          </div>
+        {% else %}
+          <p class="text-xs sm:text-sm text-[#5A5A5A] leading-relaxed font-light">
+            An architecturally tailored silhouette spun from double-faced Grade-A materials. Engineered with fluid proportions, hand-carved finishings, and monastic discipline for deliberate living.
+          </p>
+        {% endif %}
+
+        {# Frappe Product Configuration / Add to Cart Engine #}
+        <div class="pt-2 border-t border-[#E8E6E1]">
+          {% if has_variants %}
+            {% include "templates/generators/item/item_configure.html" %}
+          {% else %}
+            {% include "templates/generators/item/item_add_to_cart.html" %}
+          {% endif %}
+        </div>
+
+        {# Assurance Cards (Stitch Screen 3) #}
+        <div class="mt-4 p-4 bg-[#FFFFFF] border border-[#E8E6E1] shadow-sm flex flex-col gap-3 text-xs">
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-[#715B32] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <div>
+              <p class="text-xs font-semibold text-[#0F0F0F]">Atelier Stock Guarantee</p>
+              <p class="text-[11px] text-[#777777]">Ships within 24 hours. Includes certified archival storage shield.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-[#715B32] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="16" height="13" x="1" y="3" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+            <div>
+              <p class="text-xs font-semibold text-[#0F0F0F]">Complimentary Express Courier</p>
+              <p class="text-[11px] text-[#777777]">Carbon-neutral delivery in 2–4 business days worldwide.</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-[#715B32] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+            <div>
+              <p class="text-xs font-semibold text-[#0F0F0F]">30-Day Doorstep Courier Returns</p>
+              <p class="text-[11px] text-[#777777]">Pre-printed customs clearance &amp; doorstep pickup enclosed.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{# ---------- EDITORIAL ACCORDIONS SECTION (Stitch Screen 3) ---------- #}
+<section class="w-full py-16 bg-[#F4F3F1] border-t border-[#E8E6E1]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto flex flex-col gap-6">
+      
+      <div class="text-center flex flex-col gap-1">
+        <span class="text-[11px] font-semibold uppercase tracking-widest text-[#777777]">Maison Specifications</span>
+        <h2 class="font-display text-3xl font-normal text-[#0F0F0F]">Tailoring, Fiber &amp; Provenance</h2>
+      </div>
+
+      <div class="flex flex-col gap-2 mt-4">
+        
+        {# Accordion 1: Design & Tailoring #}
+        <details class="bg-[#FFFFFF] border border-[#E8E6E1] shadow-sm p-4 group" open>
+          <summary class="flex items-center justify-between cursor-pointer list-none">
+            <div class="flex items-center gap-3">
+              <span class="text-[10px] text-[#777777] font-mono uppercase tracking-widest font-semibold">01</span>
+              <span class="text-sm font-semibold uppercase tracking-wider text-[#0F0F0F]">Design &amp; Architectural Tailoring Notes</span>
+            </div>
+            <svg class="w-4 h-4 text-[#0F0F0F] transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="pt-4 text-xs text-[#5A5A5A] leading-relaxed grid grid-cols-1 md:grid-cols-2 gap-4 border-t border-[#E8E6E1] mt-3">
+            <div>
+              <h4 class="font-semibold text-[#0F0F0F] uppercase tracking-wider mb-1">Architectural Silhouette</h4>
+              <p>Engineered with a contemporary drape, relaxed shoulder transitions, and a crisp linear geometry designed to maintain form with effortless stillness.</p>
+            </div>
+            <div>
+              <h4 class="font-semibold text-[#0F0F0F] uppercase tracking-wider mb-1">Hardware &amp; Finishings</h4>
+              <p>Fastened with sustainably sourced natural horn buttons. Seams are hand-finished with pick stitching for lifetime resilience.</p>
+            </div>
+          </div>
+        </details>
+
+        {# Accordion 2: Material & Provenance #}
+        <details class="bg-[#FFFFFF] border border-[#E8E6E1] shadow-sm p-4 group">
+          <summary class="flex items-center justify-between cursor-pointer list-none">
+            <div class="flex items-center gap-3">
+              <span class="text-[10px] text-[#777777] font-mono uppercase tracking-widest font-semibold">02</span>
+              <span class="text-sm font-semibold uppercase tracking-wider text-[#0F0F0F]">Material Formulation &amp; Traceability</span>
+            </div>
+            <svg class="w-4 h-4 text-[#0F0F0F] transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="pt-4 text-xs text-[#5A5A5A] leading-relaxed border-t border-[#E8E6E1] mt-3 space-y-2">
+            <p>100% Certified pure composition. Hand-combed organic grade-A fibers procured through transparent family-run mills in Biella and Kyoto.</p>
+            <p class="font-mono text-[11px] text-[#715B32]">Certification: OEKO-TEX Standard 100 • Zero Synthetic Synthetics.</p>
+          </div>
+        </details>
+
+        {# Accordion 3: Care Guide #}
+        <details class="bg-[#FFFFFF] border border-[#E8E6E1] shadow-sm p-4 group">
+          <summary class="flex items-center justify-between cursor-pointer list-none">
+            <div class="flex items-center gap-3">
+              <span class="text-[10px] text-[#777777] font-mono uppercase tracking-widest font-semibold">03</span>
+              <span class="text-sm font-semibold uppercase tracking-wider text-[#0F0F0F]">Care Guide &amp; Longevity Maintenance</span>
+            </div>
+            <svg class="w-4 h-4 text-[#0F0F0F] transition-transform duration-200 group-open:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
+          </summary>
+          <div class="pt-4 text-xs text-[#5A5A5A] leading-relaxed border-t border-[#E8E6E1] mt-3">
+            <p>Dry clean only by certified luxury fabric specialists. Brush gently with a natural horsehair bristle brush after wear. Store on the included cedar hanger.</p>
+          </div>
+        </details>
+
+      </div>
+
+    </div>
+  </div>
+</section>
+
+</div>
+
+<script>
+  function selectHeroImage(src, btn) {
+    const heroImg = document.getElementById("primary-hero-image");
+    if (heroImg) heroImg.src = src;
+    document.querySelectorAll(".pdp-thumb").forEach(b => {
+      b.classList.remove("ring-1", "ring-[#0F0F0F]", "opacity-100");
+      b.classList.add("opacity-70");
+    });
+    if (btn) {
+      btn.classList.add("ring-1", "ring-[#0F0F0F]", "opacity-100");
+      btn.classList.remove("opacity-70");
+    }
+  }
+</script>
+
+<script type="text/javascript" src="/assets/frappe/js/lib/jquery/jquery.min.js"></script>
+{{ include_script("frappe-web.bundle.js") }}
+{{ include_script("controls.bundle.js") }}
+{{ include_script("dialog.bundle.js") }}
+{% endblock %}

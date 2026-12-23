@@ -1,0 +1,122 @@
+{% extends "templates/web.html" %}
+
+{% block head %}
+{{ super() }}
+{% set active_theme = (theme and theme.name) or frappe.db.get_single_value("Website Settings", "website_theme") %}
+{% if active_theme == "Webshop Theme" %}
+<link rel="stylesheet" href="/assets/webshop_theme/css/tailwind.css">
+{% else %}
+<link rel="stylesheet" href="/assets/theme1/css/tailwind.css">
+{% endif %}
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+    body {
+        font-family: 'Inter', sans-serif;
+    }
+
+    /* Fix for Frappe navbar overlap if necessary */
+    .webshop-theme-wrapper {
+        /* padding-top: 60px; */
+    }
+</style>
+{% endblock %}
+
+{% block header %}
+<div class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+        <!-- Logo / Brand -->
+        <a href="/" class="text-2xl font-bold flex items-center gap-2"
+            style="color: {{ theme_primary_color or '#3b82f6' }};">
+            {% if theme_logo %}
+            <img src="{{ theme_logo }}" class="h-8 w-auto" alt="Logo">
+            {% endif %}
+            <span>{{ theme_name or ("Webshop Theme" if active_theme == "Webshop Theme" else "Theme1") }}</span>
+        </a>
+
+        <!-- Desktop Nav -->
+        <nav class=" md:flex gap-8 font-medium text-gray-600">
+            <a href="/" class="hover:text-primary transition">Home</a>
+            <a href="/shop" class="hover:text-primary transition">Shop</a>
+            <a href="/about" class="hover:text-primary transition">About</a>
+            <a href="/contact" class="hover:text-primary transition">Contact</a>
+        </nav>
+
+        <!-- Icons -->
+        <div class="flex items-center gap-4">
+            <a href="/search" class="text-gray-500 hover:text-primary">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                </svg>
+            </a>
+            <a href="/cart" class="text-gray-500 hover:text-primary relative">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z">
+                    </path>
+                </svg>
+                <!-- Badge Placeholder -->
+                <!-- <span class="absolute -top-1 -right-1 bg-red-500 text-white text-xs w-4 h-4 rounded-full flex items-center justify-center">0</span> -->
+            </a>
+            {% if frappe.session.user != 'Guest' %}
+            <a href="/my-account" class="text-gray-500 hover:text-primary flex items-center gap-2" title="My Account">
+                <div
+                    class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold text-xs uppercase">
+                    {{ frappe.session.user[:1] }}
+                </div>
+            </a>
+            {% else %}
+            <a href="/login" class="text-gray-500 hover:text-primary hidden sm:block font-medium">
+                Login
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block footer %} 
+{% if show_footer %}
+<footer class="bg-gray-900 text-white pt-16 pb-8">
+    <div class="container mx-auto px-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+            <div>
+                <h3 class="text-xl font-bold mb-6 text-white">{{ theme_name or "Webshop" }}</h3>
+                <p class="text-gray-400 leading-relaxed">
+                    Premium quality products curated just for you. Upgrade your lifestyle with our exclusive collection.
+                </p>
+            </div>
+            <div>
+                <h4 class="font-bold mb-6 text-gray-200">Shop</h4>
+                <ul class="space-y-3 text-gray-400">
+                    <li><a href="/shop" class="hover:text-white transition">All Products</a></li>
+                    <li><a href="/featured" class="hover:text-white transition">Featured</a></li>
+                    <li><a href="/deals" class="hover:text-white transition">Deals</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-6 text-gray-200">Support</h4>
+                <ul class="space-y-3 text-gray-400">
+                    <li><a href="/faq" class="hover:text-white transition">FAQ</a></li>
+                    <li><a href="/shipping" class="hover:text-white transition">Shipping</a></li>
+                    <li><a href="/returns" class="hover:text-white transition">Returns</a></li>
+                </ul>
+            </div>
+            <div>
+                <h4 class="font-bold mb-6 text-gray-200">Stay Updated</h4>
+                <form class="flex flex-col gap-3">
+                    <input type="email" placeholder="Enter your email"
+                        class="bg-gray-800 text-white px-4 py-3 rounded focus:outline-none focus:ring-1 focus:ring-primary border border-gray-700">
+                    <button
+                        class="bg-primary text-white px-4 py-3 rounded font-bold hover:brightness-110 transition">Subscribe</button>
+                </form>
+            </div>
+        </div>
+        <div class="border-t border-gray-800 pt-8 text-center text-gray-500 text-sm">
+            <p>&copy; {{ now_year }} {{ theme_name or "Theme1" }}. All rights reserved.</p>
+        </div>
+    </div>
+</footer>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "templates/webshop/web.html" %}
+
+{% block meta_block %}
+{% include "theme1/templates/includes/seo_head.html" %}
+{% endblock %}
+
+{%- block head -%}
+
+{% if theme and theme.name != "Standard" %}
+<link type="text/css" rel="stylesheet" href="{{ theme.theme_url }}">
+{% endif %}
+
+<script src="/assets/frappe/js/lib/jquery/jquery.min.js"></script>
+<link rel="stylesheet" href="/assets/theme1/css/tailwind.css">
+<link rel="stylesheet" href="/assets/theme1/css/theme.css">
+{% endblock %}
+
+{% block style %}
+    <!-- Remove frappe default styles -->
+{% endblock %}
+
+{%- block head_include -%} 
+ 
+{% endblock %}
+
+ {% block page_content %}
+<div class="bg-[var(--webshop-background)] webshop-page">
+  {%- block navbar -%}
+  
+  {% endblock %}
+
+  <main>
+    {%- block content -%}
+    {{ content or "" }}
+    {% endblock %}
+
+     
+  </main>
+
+  {%- block footer -%} 
+ 
+  {% endblock %}
+</div>
+ {% endblock %}
+
+{%- block script -%} 
+  {{ super() }}
+  <script src="/assets/theme1/js/theme.js"></script>
+
+  <script>
+document.addEventListener("click", function(e) {
+    if (e.target.classList.contains("add-to-cart")) {
+        e.preventDefault();
+
+        let item_code = e.target.dataset.item;
+        let qty = 1;
+ 
+        fetch("/api/method/theme1.cart.add_to_cart", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-Frappe-CSRF-Token": frappe.csrf_token
+            },
+            body: JSON.stringify({
+                item_code: item_code,
+                qty: qty
+            })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (!data.exc) {
+                frappe.show_alert({ message: "Added to Cart", indicator: "green" });
+            } else {
+                console.error(data);
+            }
+        });
+
+    }
+});
+</script>
+{% endblock %}

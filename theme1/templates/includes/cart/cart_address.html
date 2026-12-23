@@ -1,0 +1,171 @@
+{% from "webshop/templates/includes/cart/cart_macros.html" import show_address %}
+
+<form id="checkout_form" action="#" method="POST" class="flex flex-col lg:flex-row gap-8">
+
+    <!-- Left Column -->
+    <div class="w-full space-y-8">
+
+        <!-- Contact Information -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-900 mb-5">
+                Contact Information
+            </h2>
+
+            <div class="space-y-5">
+
+                <div>
+                    <label for="email" class="block text-sm font-medium text-gray-700">
+                        Email address
+                    </label>
+
+                    <input
+                        type="email"
+                        id="email"
+                        name="email"
+                        required
+                        placeholder="you@example.com"
+                        class="mt-2 w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm text-gray-900
+                               placeholder:text-gray-400
+                               focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    >
+                </div>
+
+                <div class="flex items-start gap-3">
+                    <input
+                        id="newsletter"
+                        name="newsletter"
+                        type="checkbox"
+                        class="mt-1 h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary"
+                    >
+                    <label for="newsletter" class="text-sm text-gray-700 leading-5">
+                        Keep me up to date on news and exclusive offers
+                    </label>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- Shipping Address -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-900 mb-5">
+                Shipping Address
+            </h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+
+                <div>
+                    <label for="first_name" class="block text-sm font-medium text-gray-700">
+                        First name
+                    </label>
+                    <input
+                        type="text"
+                        id="first_name"
+                        name="first_name"
+                        required
+                        class="mt-2 w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm
+                               focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    >
+                </div>
+
+                <div>
+                    <label for="last_name" class="block text-sm font-medium text-gray-700">
+                        Last name
+                    </label>
+                    <input
+                        type="text"
+                        id="last_name"
+                        name="last_name"
+                        required
+                        class="mt-2 w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm
+                               focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    >
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="address" class="block text-sm font-medium text-gray-700">
+                        Address
+                    </label>
+                    <input
+                        type="text"
+                        id="address"
+                        name="address"
+                        required
+                        class="mt-2 w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm
+                               focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    >
+                </div>
+
+                <div>
+                    <label for="city" class="block text-sm font-medium text-gray-700">
+                        City
+                    </label>
+                    <input
+                        type="text"
+                        id="city"
+                        name="city"
+                        required
+                        class="mt-2 w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm
+                               focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    >
+                </div>
+
+                <div>
+                    <label for="postal_code" class="block text-sm font-medium text-gray-700">
+                        Postal code
+                    </label>
+                    <input
+                        type="text"
+                        id="postal_code"
+                        name="postal_code"
+                        required
+                        class="mt-2 w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm
+                               focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    >
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="phone" class="block text-sm font-medium text-gray-700">
+                        Phone
+                    </label>
+                    <input
+                        type="tel"
+                        id="phone"
+                        name="phone"
+                        required
+                        class="mt-2 w-full rounded-lg border border-gray-300 bg-gray-50 px-4 py-2.5 text-sm
+                               focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                    >
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- Payment Method -->
+        <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+            <h2 class="text-lg font-semibold text-gray-900 mb-5">
+                Payment Method
+            </h2>
+
+            <div class="space-y-4">
+
+                <div class="flex items-center gap-3">
+                    <input
+                        id="cod"
+                        name="payment_method"
+                        type="radio"
+                        checked
+                        class="h-4 w-4 border-gray-300 text-primary focus:ring-primary"
+                    >
+                    <label for="cod" class="text-sm font-medium text-gray-700">
+                        Cash on Delivery
+                    </label>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</form>

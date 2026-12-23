@@ -1,0 +1,57 @@
+{% set managed_form = frappe.get_doc("Web Form", web_form) if web_form else none %}
+{% if managed_form and managed_form.published %}
+<div class="section-padding bg-[var(--webshop-background)]">
+  <div class="container-main grid gap-14 lg:grid-cols-[minmax(280px,0.72fr)_minmax(0,1.6fr)] lg:gap-20">
+    <div>
+      <h2 class="font-display mb-10 text-3xl font-bold text-[var(--webshop-text)]">{{ contact_title or "Contact Information" }}</h2>
+      <div class="space-y-8">
+        {% for contact in contacts or [] %}
+          <article class="flex items-center gap-5">
+            <div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full text-[hsl(var(--secondary))]" style="background:hsl(var(--secondary)/0.1);">
+              {% if contact.icon == 'mail' %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="m3 7 9 6 9-6"></path></svg>
+              {% elif contact.icon == 'phone' %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6 19.8 19.8 0 0 1-3.1-8.7A2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.4 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"></path></svg>
+              {% elif contact.icon == 'map' %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+              {% elif contact.icon == 'clock' %}<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+              {% else %}{{ contact.icon }}{% endif %}
+            </div>
+            <div><h3 class="mb-1 text-base font-medium text-[var(--webshop-text)]">{{ contact.label }}</h3>{% if contact.url %}<a href="{{ contact.url }}" class="text-base text-[hsl(var(--muted-foreground))] transition-colors hover:text-[hsl(var(--secondary))]">{{ contact.value }}</a>{% else %}<p class="mb-0 text-base text-[hsl(var(--muted-foreground))]">{{ contact.value }}</p>{% endif %}</div>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <form class="space-y-7" data-storefront-web-form="{{ managed_form.name }}" novalidate>
+      <div class="grid gap-x-6 gap-y-7 sm:grid-cols-2">
+        {% for field in managed_form.web_form_fields %}
+          {% if field.hidden %}<input type="hidden" name="{{ field.fieldname }}" value="{{ field.default or '' }}">
+          {% elif field.fieldtype not in ['Section Break', 'Column Break', 'HTML'] %}
+            <div class="{{ 'sm:col-span-2' if field.fieldname == 'subject' or field.fieldtype in ['Small Text', 'Text', 'Text Editor'] else '' }}">
+              <label for="contact-{{ field.fieldname }}" class="mb-2.5 block text-base font-medium text-[var(--webshop-text)]">{{ field.label or field.fieldname | title }}{% if field.reqd %}<span class="sr-only"> (required)</span>{% endif %}</label>
+              {% if field.fieldtype in ['Small Text', 'Text', 'Text Editor'] %}<textarea id="contact-{{ field.fieldname }}" name="{{ field.fieldname }}" rows="6" class="w-full resize-y rounded-lg border border-[hsl(var(--input))] bg-transparent px-4 py-4 text-base text-[var(--webshop-text)] placeholder:text-[hsl(var(--muted-foreground))]/70 focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]" placeholder="{{ field.placeholder or '' }}" {% if field.reqd %}required{% endif %}></textarea>
+              {% else %}<input id="contact-{{ field.fieldname }}" name="{{ field.fieldname }}" type="{{ 'email' if field.options == 'Email' or field.fieldname == 'raised_by' else 'text' }}" class="h-14 w-full rounded-lg border border-[hsl(var(--input))] bg-transparent px-4 text-base text-[var(--webshop-text)] placeholder:text-[hsl(var(--muted-foreground))]/70 focus:outline-none focus:ring-2 focus:ring-[hsl(var(--ring))]" placeholder="{{ field.placeholder or '' }}" value="{{ field.default or '' }}" {% if field.reqd %}required{% endif %}>{% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+      <button type="submit" class="inline-flex min-h-14 items-center justify-center gap-3 rounded-md px-8 py-3 text-base font-semibold disabled:cursor-not-allowed disabled:opacity-60" style="background:var(--webshop-primary); color:hsl(var(--primary-foreground));"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m22 2-7 20-4-9-9-4 20-7Z"></path><path d="M22 2 11 13"></path></svg>{{ managed_form.button_label or "Send Message" }}</button>
+      <div class="hidden rounded-md border px-4 py-3 text-sm" data-form-result role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</div>
+<script>
+document.querySelectorAll("[data-storefront-web-form]").forEach(function (form) {
+  if (form.dataset.bound) return; form.dataset.bound = "true";
+  const button = form.querySelector("button[type='submit']"); const result = form.querySelector("[data-form-result]");
+  form.addEventListener("submit", async function (event) {
+    event.preventDefault(); if (!form.reportValidity()) return; button.disabled = true; result.classList.add("hidden");
+    const values = Object.fromEntries(new FormData(form).entries()); values.doctype = {{ managed_form.doc_type | tojson }};
+    try {
+      const response = await fetch("/api/method/frappe.website.doctype.web_form.web_form.accept", {method:"POST", headers:{"Content-Type":"application/json","X-Frappe-CSRF-Token":(window.frappe && frappe.csrf_token) || ""}, body:JSON.stringify({web_form:form.dataset.storefrontWebForm,data:JSON.stringify(values)})});
+      const payload = await response.json(); if (!response.ok || payload.exc || payload.exception) throw new Error("Submission failed");
+      form.reset(); result.textContent = {{ (managed_form.success_message or "Thanks! Your message has been sent to our support team.") | tojson }}; result.className = "rounded-md border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700";
+    } catch (error) { result.textContent = "We could not send your message. Please try again."; result.className = "rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"; }
+    finally { button.disabled = false; }
+  });
+});
+</script>
+{% endif %}

@@ -1,0 +1,22 @@
+{
+ "doctype": "Web Template",
+ "name": "Storefront Product Grid",
+ "module": "Theme1",
+ "standard": 1,
+ "type": "Section",
+ "template": "",
+ "fields": [
+  {"fieldname": "title", "fieldtype": "Data", "label": "Title", "reqd": 1},
+  {"fieldname": "subtitle", "fieldtype": "Data", "label": "Subtitle"},
+  {"fieldname": "action_label", "fieldtype": "Data", "label": "Action Label", "default": "View All"},
+  {"fieldname": "action_url", "fieldtype": "Data", "label": "Action URL", "default": "/shop"},
+  {"fieldname": "item_1", "fieldtype": "Link", "label": "Product 1", "options": "Website Item"},
+  {"fieldname": "item_2", "fieldtype": "Link", "label": "Product 2", "options": "Website Item"},
+  {"fieldname": "item_3", "fieldtype": "Link", "label": "Product 3", "options": "Website Item"},
+  {"fieldname": "item_4", "fieldtype": "Link", "label": "Product 4", "options": "Website Item"},
+  {"fieldname": "item_5", "fieldtype": "Link", "label": "Product 5", "options": "Website Item"},
+  {"fieldname": "item_6", "fieldtype": "Link", "label": "Product 6", "options": "Website Item"},
+  {"fieldname": "item_7", "fieldtype": "Link", "label": "Product 7", "options": "Website Item"},
+  {"fieldname": "item_8", "fieldtype": "Link", "label": "Product 8", "options": "Website Item"}
+ ]
+}

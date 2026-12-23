@@ -1,0 +1,114 @@
+{% if doc.taxes %}
+	<div class="w-full order-taxes mt-5">
+		<div class="flex w-full max-w-md border-b border-gray-200 pb-5">
+			<div class="item-grand-total w-2/3 text-sm font-medium text-gray-700">
+				{{ _("Net Total") }}
+			</div>
+			<div class="item-grand-total w-1/3 text-right pr-0 text-sm font-semibold text-gray-900">
+				{{ doc.get_formatted("net_total") }}
+			</div>
+		</div>
+	</div>
+{% endif %}
+
+{% for d in doc.taxes %}
+	{% if d.tax_amount %}
+		<div class="order-taxes w-full mt-5">
+			<div class="flex w-full max-w-md border-b border-gray-200 pb-5">
+				<div class="item-grand-total w-2/3 text-sm font-medium text-gray-700">
+					{{ d.description }}
+				</div>
+				<div class="item-grand-total w-1/3 text-right pr-0 text-sm font-semibold text-gray-900">
+					{{ d.get_formatted("tax_amount") }}
+				</div>
+			</div>
+		</div>
+	{% endif %}
+{% endfor %}
+
+{% if doc.doctype == 'Quotation' %}
+	{% if doc.coupon_code %}
+		<div class="w-full mt-5 order-taxes font-bold">
+			<div class="flex w-full max-w-md border-b border-gray-200 pb-5">
+				<div class="item-grand-total w-2/3 text-sm font-semibold text-gray-700">
+					{{ _("Savings") }}
+				</div>
+				<div class="item-grand-total w-1/3 text-right pr-0 text-sm font-bold text-gray-900">
+					{% set tot_quotation_discount = [] %}
+					{%- for item in doc.items -%}
+						{% if tot_quotation_discount.append((((item.price_list_rate * item.qty)
+							* item.discount_percentage) / 100)) %}
+						{% endif %}
+					{% endfor %}
+					{{ frappe.utils.fmt_money((tot_quotation_discount | sum),currency=doc.currency) }}
+				</div>
+			</div>
+		</div>
+	{% endif %}
+{% endif %}
+
+{% if doc.doctype == 'Sales Order' %}
+	{% if doc.coupon_code %}
+		<div class="w-full order-taxes mt-5">
+			<div class="flex w-full max-w-md border-b border-gray-200 pb-5">
+				<div class="item-grand-total w-2/3 text-sm font-medium text-gray-700">
+					{{ _("Total Amount") }}
+				</div>
+				<div class="item-grand-total w-1/3 text-right pr-0 text-sm font-semibold text-gray-900">
+					<span>
+						{% set total_amount = [] %}
+						{%- for item in doc.items -%}
+						{% if total_amount.append((item.price_list_rate * item.qty)) %}{% endif %}
+						{% endfor %}
+						{{ frappe.utils.fmt_money((total_amount | sum),currency=doc.currency) }}
+					</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="order-taxes w-full mt-5">
+			<div class="flex w-full max-w-md">
+				<div class="item-grand-total w-2/3 text-sm font-medium text-gray-700">
+					{{ _("Applied Coupon Code") }}
+				</div>
+				<div class="item-grand-total w-1/3 text-right pr-0 text-sm font-semibold text-gray-900">
+					<span>
+						{%- for row in frappe.get_all(doctype="Coupon Code",
+						fields=["coupon_code"], filters={ "name":doc.coupon_code}) -%}
+							<span>{{ row.coupon_code }}</span>
+						{% endfor %}
+					</span>
+				</div>
+			</div>
+		</div>
+
+		<div class="order-taxes mt-5">
+			<div class="flex w-full max-w-md border-b border-gray-200 pb-5">
+				<div class="item-grand-total w-2/3 text-sm font-medium text-gray-700">
+					{{ _("Savings") }}
+				</div>
+				<div class="item-grand-total w-1/3 text-right pr-0 text-sm font-semibold text-gray-900">
+					<span>
+						{% set tot_SO_discount = [] %}
+						{%- for item in doc.items -%}
+						{% if tot_SO_discount.append((((item.price_list_rate * item.qty)
+						* item.discount_percentage) / 100)) %}{% endif %}
+						{% endfor %}
+						{{ frappe.utils.fmt_money((tot_SO_discount | sum),currency=doc.currency) }}
+					</span>
+				</div>
+			</div>
+		</div>
+	{% endif %}
+{% endif %}
+
+<div class="my-5 order-taxes font-bold">
+	<div class="flex">
+		<div class="item-grand-total w-2/3 text-base font-semibold text-gray-900">
+			{{ _("Grand Total") }}
+		</div>
+		<div class="item-grand-total w-1/3 text-right pr-0 text-base font-bold text-gray-900">
+			{{ doc.get_formatted("grand_total") }}
+		</div>
+	</div>
+</div>

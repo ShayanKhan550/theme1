@@ -1,0 +1,11 @@
+{
+ "doctype": "Web Template",
+ "name": "Storefront Service Highlights",
+ "module": "Theme1",
+ "standard": 1,
+ "type": "Section",
+ "template": "",
+ "fields": [
+  {"fieldname": "slideshow", "fieldtype": "Link", "label": "Highlight List", "options": "Website Slideshow", "reqd": 1}
+ ]
+}

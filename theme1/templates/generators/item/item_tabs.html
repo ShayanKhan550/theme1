@@ -1,0 +1,77 @@
+{% set item_doc = frappe.get_doc("Website Item", {"item_code": doc.item_code}) %}
+{% set tab_rows = frappe.get_all("Website Item Tabbed Section", filters={"parent": item_doc.name}, fields=["label", "content"], order_by="idx asc") %}
+{% set show_recommended_items = recommended_items %}
+
+<div class="container-main px-4 pb-16 sm:px-6 lg:px-0">
+  <div class="mt-14 border-t border-gray-200 lg:mt-20">
+    <!-- 1. Description -->
+    <section class="grid grid-cols-1 gap-5 border-b border-gray-200 py-9 sm:py-12 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12" aria-labelledby="product-description-heading">
+      <div>
+        <h2 id="product-description-heading" class="m-0 text-sm font-bold uppercase tracking-[0.08em] text-gray-700 sm:text-base">{{ _("Description") }}</h2>
+      </div>
+      <div class="product-description from-markdown max-w-none text-sm leading-7 text-gray-600 sm:text-base" itemprop="description">
+        {% if frappe.utils.strip_html(doc.web_long_description or '') %}
+          {{ _(doc.web_long_description) | safe }}
+        {% elif frappe.utils.strip_html(doc.description or '') %}
+          {{ _(doc.description) | safe }}
+        {% else %}
+          <p class="m-0 text-gray-500">{{ _("No product description is available yet.") }}</p>
+        {% endif %}
+        {% if doc.website_content %}<div class="mt-6">{{ doc.website_content | safe }}</div>{% endif %}
+      </div>
+    </section>
+
+    <!-- 2. Specifications -->
+    <section class="grid grid-cols-1 gap-5 border-b border-gray-200 py-9 sm:py-12 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12" aria-labelledby="product-specifications-heading">
+      <div>
+        <h2 id="product-specifications-heading" class="m-0 text-sm font-bold uppercase tracking-[0.08em] text-gray-700 sm:text-base">{{ _("Additional Information") }}</h2>
+      </div>
+      <div>
+        {% if website_specifications %}
+          <dl class="m-0 border-t border-gray-200">
+            {% for specification in website_specifications %}
+              <div class="grid grid-cols-1 gap-1 border-b border-gray-200 py-4 sm:grid-cols-[minmax(150px,0.35fr)_1fr] sm:gap-8 sm:py-5">
+                <dt class="text-sm font-bold uppercase tracking-[0.04em] text-gray-700">{{ _(specification.label) }}</dt>
+                <dd class="m-0 text-sm leading-6 text-gray-600 sm:text-base">{{ _(specification.description) }}</dd>
+              </div>
+            {% endfor %}
+          </dl>
+        {% endif %}
+
+        {% if tab_rows %}
+          <div class="{% if website_specifications %}mt-7{% endif %} border-t border-gray-200">
+            {% for row in tab_rows %}
+              {% if row.label and row.content %}
+                <div class="grid grid-cols-1 gap-2 border-b border-gray-200 py-5 sm:grid-cols-[minmax(150px,0.35fr)_1fr] sm:gap-8">
+                  <h3 class="m-0 text-sm font-bold uppercase tracking-[0.04em] text-gray-700">{{ _(row.label) }}</h3>
+                  <div class="from-markdown text-sm leading-6 text-gray-600 sm:text-base">{{ frappe.utils.md_to_html(row.content) }}</div>
+                </div>
+              {% endif %}
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if not website_specifications and not tab_rows %}<p class="m-0 text-sm text-gray-500">{{ _("No additional information is available yet.") }}</p>{% endif %}
+      </div>
+    </section>
+
+    <!-- 3 & 4. Review form, then review list -->
+    {% if shopping_cart.cart_settings.enable_reviews %}
+      <section class="grid grid-cols-1 gap-5 border-b border-gray-200 py-9 sm:py-12 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12" aria-labelledby="customer-reviews-label">
+        <div><h2 id="customer-reviews-label" class="m-0 text-sm font-bold uppercase tracking-[0.08em] text-gray-700 sm:text-base">{{ _("Reviews") }} ({{ frappe.utils.cstr(total_reviews or 0) }})</h2></div>
+        <div>{% include "templates/generators/item/item_reviews.html" %}</div>
+      </section>
+    {% endif %}
+
+    <!-- 5. Related products -->
+    {% if show_recommended_items %}
+      <section class="grid grid-cols-1 gap-7 border-b border-gray-200 py-10 sm:py-14 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12" aria-labelledby="related-products-heading">
+        <div><h2 id="related-products-heading" class="m-0 text-sm font-bold uppercase tracking-[0.08em] text-gray-700 sm:text-base">{{ _("Related Products") }}</h2></div>
+        <div>
+          <div class="mb-6 flex items-end justify-between gap-4"><h3 class="m-0 text-2xl font-semibold tracking-tight text-gray-800">{{ _("You may also like") }}</h3><a href="/shop" class="text-sm font-medium text-gray-600 hover:text-primary hover:underline">{{ _("View all products") }}</a></div>
+          <div class="grid grid-cols-2 gap-x-4 gap-y-8 lg:grid-cols-4 lg:gap-x-6">{% for item in recommended_items %}{{ recommended_item_row(item) }}{% endfor %}</div>
+        </div>
+      </section>
+    {% endif %}
+  </div>
+</div>

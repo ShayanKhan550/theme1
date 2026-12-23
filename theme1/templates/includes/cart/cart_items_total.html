@@ -1,0 +1,13 @@
+{# cart_items_total.html (tfoot/tr -> div row) #}
+
+<div class="rounded-2xl border border-gray-200 bg-white shadow-sm">
+  <div class="flex items-center justify-between px-4 py-4 sm:px-6">
+    <div class="text-sm font-semibold text-gray-700">
+      {{ _("Net Total") }}
+    </div>
+
+    <div class="text-base font-bold text-gray-900">
+      {{ doc.total }} <!-- .get_formatted("total") -->
+    </div>
+  </div>
+</div>

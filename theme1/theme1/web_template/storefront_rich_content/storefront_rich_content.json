@@ -1,0 +1,7 @@
+{"doctype":"Web Template","name":"Storefront Rich Content","module":"Theme1","standard":1,"type":"Section","template":"","fields":[
+ {"fieldname":"heading","fieldtype":"Data","label":"Heading"},
+ {"fieldname":"content","fieldtype":"Markdown Editor","label":"Content","reqd":1},
+ {"fieldname":"button_label","fieldtype":"Data","label":"Button Label"},
+ {"fieldname":"button_url","fieldtype":"Data","label":"Button URL"},
+ {"fieldname":"muted_background","fieldtype":"Check","label":"Muted Background","default":"0"}
+]}

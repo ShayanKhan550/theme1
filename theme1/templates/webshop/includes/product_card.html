@@ -1,0 +1,141 @@
+{% set active_theme = (theme and theme.name) or frappe.db.get_single_value("Website Settings", "website_theme") %}
+{% if active_theme == "Theme3" %}
+  {% include "theme3/templates/webshop/includes/product_card.html" %}
+{% elif active_theme == "Theme2" %}
+  {% include "theme2/templates/webshop/includes/product_card.html" %}
+{% elif active_theme == "Webshop Theme" %}
+  {% include "webshop_theme/templates/webshop/includes/product_card.html" %}
+{% else %}
+{% set default_variant = p.variants[0] if p.has_variants and p.variants else none %}
+{% set swatch_colors = {
+  "black": "#111111", "noir": "#111111", "charcoal": "#3B3C3D", "white": "#FFFFFF", 
+  "oat": "#E5DFD3", "sand": "#D4C3A3", "espresso": "#2A1D17", "sienna": "#8E4A35", 
+  "olive": "#52553E", "slate": "#626870", "cream": "#FAF6EE", "beige": "#E8DCC4"
+} %}
+
+<article class="card-product product-card group relative flex flex-col bg-[#FFFFFF] border border-[#E8E6E1] hover:border-[#0F0F0F] transition-all duration-300 overflow-hidden"
+         data-item-code="{{ p.item_code }}">
+
+  <template class="product-variant-data">{{ p | tojson }}</template>
+
+  {# Image Frame with Badges, Wishlist, and Hover Slide-up Tray #}
+  <div class="relative w-full aspect-[3/4] bg-[#F4F3F1] overflow-hidden">
+    
+    {# Badges #}
+    <div class="absolute top-2.5 left-2.5 z-10 flex flex-col gap-1 pointer-events-none">
+      {% if p.badge %}
+        <span class="px-2.5 py-0.5 text-[10px] uppercase tracking-widest font-semibold
+          {{ 'bg-[#D3122A] text-white' if 'Sale' in p.badge else 'bg-[#FAF9F6] text-[#0F0F0F] border border-[#E8E6E1]' }}">
+          {{ p.badge }}
+        </span>
+      {% elif not p.available %}
+        <span class="px-2.5 py-0.5 text-[10px] uppercase tracking-widest bg-[#E9E8E5] text-[#777777]">
+          Sold Out
+        </span>
+      {% else %}
+        <span class="px-2.5 py-0.5 text-[10px] uppercase tracking-widest bg-[#FAF9F6]/90 text-[#0F0F0F] border border-[#E8E6E1]">
+          Edition
+        </span>
+      {% endif %}
+    </div>
+
+    {# Wishlist Action #}
+    <button type="button"
+            class="wishlist-toggle absolute top-2.5 right-2.5 z-10 w-8 h-8 bg-[#FAF9F6]/90 hover:bg-[#FAF9F6] flex items-center justify-center text-[#0F0F0F] transition-colors shadow-sm {{ 'is-wished text-[#D3122A]' if p.wished else '' }}"
+            data-item-code="{{ p.item_code }}"
+            aria-label="{{ 'Remove from Wishlist' if p.wished else 'Add to Wishlist' }}"
+            aria-pressed="{{ 'true' if p.wished else 'false' }}">
+      <svg class="wishlist-heart w-4 h-4 {{ 'fill-current' if p.wished else '' }}" viewBox="0 0 24 24" fill="{{ 'currentColor' if p.wished else 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+      </svg>
+    </button>
+
+    {# Primary Product Photo with Subtle Zoom #}
+    <a href="/{{ p.route }}" class="block w-full h-full">
+      <img id="main-img-{{ p.item_code }}"
+           src="{{ (p.image | replace(' ', '%20')) if p.image else '/assets/theme1/images/placeholder.svg' }}"
+           alt="{{ p.item_name }}"
+           class="product-image w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+           loading="lazy" />
+    </a>
+
+    {# Slide-up Quick Add Tray (1-tap mobile touch ready) #}
+    <div class="absolute bottom-0 inset-x-0 p-2.5 bg-[#FAF9F6]/95 backdrop-blur-md translate-y-0 md:translate-y-full md:group-hover:translate-y-0 transition-transform duration-300 flex items-center justify-between z-10 border-t border-[#E8E6E1]">
+      {% if p.has_variants and p.available and default_variant %}
+        <span class="text-[10px] uppercase tracking-wider text-[#777777] font-medium">Quick Add</span>
+        <button type="button"
+                class="add-to-cart px-4 py-1.5 bg-[#0F0F0F] text-white text-[10px] uppercase tracking-wider font-semibold hover:bg-[#2A2A2A] transition-colors"
+                data-add-to-cart="1"
+                data-item="{{ default_variant.item_code if default_variant else '' }}"
+                data-item-code="{{ default_variant.item_code if default_variant else '' }}">
+          Add to Bag
+        </button>
+      {% elif p.has_variants %}
+        <a href="/{{ p.route }}" class="w-full text-center py-1.5 bg-[#E9E8E5] text-[#0F0F0F] text-[10px] uppercase tracking-wider font-semibold hover:bg-[#0F0F0F] hover:text-white transition-colors">
+          View Options
+        </a>
+      {% elif p.available %}
+        <button type="button"
+                class="add-to-cart w-full text-center py-1.5 bg-[#0F0F0F] text-white text-[10px] uppercase tracking-wider font-semibold hover:bg-[#2A2A2A] transition-colors"
+                data-add-to-cart="1"
+                data-item="{{ p.item_code }}"
+                data-item-code="{{ p.item_code }}">
+          Add to Bag
+        </button>
+      {% else %}
+        <span class="w-full text-center py-1.5 text-[10px] uppercase tracking-wider text-[#777777] font-semibold bg-[#E9E8E5]/50">
+          Sold Out
+        </span>
+      {% endif %}
+    </div>
+
+  </div>
+
+  {# Product Details #}
+  <div class="p-4 flex flex-col justify-between flex-1 gap-2 bg-[#FFFFFF]">
+    <div>
+      <div class="flex items-center justify-between text-[10px] uppercase tracking-widest text-[#777777] mb-1">
+        <span>{{ p.item_group or "Maison" }}</span>
+        {% if p.rating %}
+          <div class="flex items-center gap-0.5 text-[#715B32]">
+            <span>★</span>
+            <span class="text-[#0F0F0F] font-semibold">{{ p.rating | round(1) }}</span>
+          </div>
+        {% endif %}
+      </div>
+      <h3 class="text-xs sm:text-sm font-semibold text-[#0F0F0F] line-clamp-1 group-hover:underline underline-offset-4">
+        <a href="/{{ p.route }}">{{ p.web_item_name or p.item_name }}</a>
+      </h3>
+    </div>
+
+    {# Price & Color Swatches #}
+    <div class="flex items-center justify-between pt-1 border-t border-[#E8E6E1]/60">
+      <div class="flex items-center gap-1.5">
+        <span class="text-xs sm:text-sm font-bold text-[#0F0F0F] product-original-price">
+          {{ default_variant.price_str if default_variant and default_variant.price_str else (p.price_str or p.price or '') }}
+        </span>
+        {% if p.original_price_str %}
+          <span class="text-[11px] text-[#777777] line-through">
+            {{ p.original_price_str }}
+          </span>
+        {% endif %}
+      </div>
+
+      {% if p.has_variants and p.attributes %}
+        {% for attr_name, values in p.attributes.items() %}
+          {% if attr_name | lower in ['colour', 'color'] %}
+            <div class="flex items-center gap-1">
+              {% for val in values[:3] %}
+                <span class="w-3 h-3 rounded-full border border-[#E8E6E1]"
+                      style="background-color: {{ swatch_colors.get(val | lower, '#D4C3A3') }};"
+                      title="{{ val }}"></span>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+
+</article>
+{% endif %}

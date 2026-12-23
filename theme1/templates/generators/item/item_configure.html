@@ -1,0 +1,407 @@
+{% if shopping_cart and shopping_cart.cart_settings.enabled %}
+{% set cart_settings = shopping_cart.cart_settings %}
+
+<!-- ─────────────────────────────
+     Product Attributes
+───────────────────────────── -->
+<div class="webshop-product-attributes flex flex-col gap-6 py-4">
+  {% for attr_name, values in attr_options.items() %}
+    <div class="attribute-group" data-attribute="{{ attr_name }}">
+      
+      <p class="text-sm font-semibold text-gray-800 mb-3">{{ attr_name }}</p>
+
+      <div class="flex flex-wrap gap-2 items-center">
+        {% for val in values %}
+
+          {% if attr_name | lower in ["color", "colour"] %}
+            {% set color_map = {
+              "black":"#000000", "white":"#FFFFFF", "red":"#FF0000",
+              "green":"#008000", "blue":"#0000FF", "yellow":"#FFFF00",
+              "orange":"#FFA500", "purple":"#800080", "pink":"#FFC0CB",
+              "brown":"#8B4513", "grey":"#808080", "gray":"#808080",
+              "silver":"#C0C0C0", "gold":"#FFD700", "beige":"#F5F5DC",
+              "ivory":"#FFFFF0", "cream":"#FFFDD0", "maroon":"#800000",
+              "navy":"#000080", "teal":"#008080", "olive":"#808000",
+              "lime":"#00FF00", "aqua":"#00FFFF", "cyan":"#00FFFF",
+              "magenta":"#FF00FF", "violet":"#EE82EE", "indigo":"#4B0082",
+              "coral":"#FF7F50", "salmon":"#FA8072", "khaki":"#F0E68C",
+              "tan":"#D2B48C", "chocolate":"#D2691E", "crimson":"#DC143C",
+              "plum":"#DDA0DD", "orchid":"#DA70D6", "turquoise":"#40E0D0",
+              "skyblue":"#87CEEB", "lightblue":"#ADD8E6", "darkblue":"#00008B",
+              "lightgreen":"#90EE90", "darkgreen":"#006400", "forestgreen":"#228B22",
+              "seagreen":"#2E8B57", "mint":"#98FF98", "emerald":"#50C878",
+              "jade":"#00A86B", "mustard":"#FFDB58", "lemon":"#FFF44F",
+              "amber":"#FFBF00", "apricot":"#FBCEB1", "peach":"#FFE5B4",
+              "lavender":"#E6E6FA", "lilac":"#C8A2C8", "periwinkle":"#CCCCFF",
+              "rose":"#FF007F", "ruby":"#E0115F", "scarlet":"#FF2400",
+              "burgundy":"#800020", "wine":"#722F37", "brick":"#CB4154",
+              "rust":"#B7410E", "copper":"#B87333", "bronze":"#CD7F32",
+              "steel":"#4682B4", "slate":"#708090", "charcoal":"#36454F",
+              "graphite":"#2F4F4F", "smoke":"#738276", "ash":"#B2BEB5",
+              "pearl":"#EAE0C8", "sand":"#C2B280", "camel":"#C19A6B",
+              "mocha":"#967969", "coffee":"#6F4E37", "caramel":"#FFD59A",
+              "honey":"#FFC30B", "banana":"#FFE135", "pineapple":"#FFE873",
+              "applegreen":"#8DB600", "limegreen":"#32CD32", "grassgreen":"#7CFC00",
+              "neongreen":"#39FF14", "electricblue":"#7DF9FF", "royalblue":"#4169E1",
+              "midnightblue":"#191970", "denim":"#1560BD", "sapphire":"#0F52BA",
+              "azure":"#007FFF", "babyblue":"#89CFF0", "powderblue":"#B0E0E6",
+              "iceblue":"#99FFFF", "turquoiseblue":"#00CED1", "seafoam":"#9FE2BF",
+              "pistachio":"#93C572", "avocado":"#568203", "olivegreen":"#556B2F",
+              "armygreen":"#4B5320", "mossgreen":"#8A9A5B", "fern":"#4F7942",
+              "basil":"#32612D", "mintcream":"#F5FFFA", "rosepink":"#FF66CC",
+              "hotpink":"#FF69B4", "bubblegum":"#FFC1CC", "cottoncandy":"#FFBCD9",
+              "raspberry":"#E30B5C", "watermelon":"#FC6C85", "strawberry":"#FC5A8D",
+              "cherry":"#DE3163", "cranberry":"#950714", "mahogany":"#C04000",
+              "walnut":"#5D432C", "oak":"#806517", "cedar":"#C95A49", "maple":"#D2691E",
+              "pine":"#01796F", "spruce":"#0A5F38", "shadow":"#8A795D", "stone":"#928E85",
+              "cloud":"#C5C6C7", "mist":"#E5E5E5", "fog":"#DCDCDC"
+          } %}
+          <div class="webshop-color-option flex items-center gap-2">
+            <button
+              type="button"
+              class="swatch-btn w-9 h-9 rounded-full border-2 border-transparent transition-all duration-150 hover:scale-110 focus:outline-none"
+              data-attribute="{{ attr_name }}"
+              data-value="{{ val }}"
+              title="{{ val }}"
+              style="background-color: {{ color_map.get(val | lower | replace(' ', ''), '#CCCCCC') }}; box-shadow: 0 1px 3px rgba(0,0,0,0.15);"
+            ></button><span>{{ val }}</span>
+           </div> 
+          {% else %}
+            <button
+              type="button"
+              class="pill-btn min-w-[44px] h-10 px-4 rounded-lg border border-gray-300 bg-white text-gray-800 text-sm font-medium transition-all duration-150 hover:border-gray-800 hover:bg-gray-50 focus:outline-none"
+              data-attribute="{{ attr_name }}"
+              data-value="{{ val }}"
+            >{{ val }}</button>
+
+          {% endif %}
+        {% endfor %}
+      </div>
+
+    </div>
+  {% endfor %}
+</div>
+
+<!-- ─────────────────────────────
+     Price Display
+───────────────────────────── -->
+<div class="webshop-product-price-block mt-3 mb-1 min-h-[36px]">
+  <p id="variant-price" class="text-2xl font-bold text-gray-900 transition-all duration-200"></p>
+  <p id="variant-price-note" class="text-xs text-gray-400 mt-0.5 hidden">Price may vary by region</p>
+  <p id="variant-stock-status" class="mt-2 text-sm font-semibold {{ 'text-green-700' if product_available else 'text-red-700' }}">
+    {{ _("Select options to check availability") if product_available else _("Out of stock") }}
+  </p>
+</div>
+
+<!-- ─────────────────────────────
+     Add to Cart Section
+───────────────────────────── -->
+<div id="add-to-cart-section" class="mt-2 {{ 'hidden' if product_available else '' }}">
+
+  <!-- Quantity + Button Row -->
+  <div class="webshop-product-purchase-row flex items-center gap-3">
+
+    <!-- Quantity Selector -->
+    <div class="webshop-product-quantity flex items-center border border-gray-300 rounded-lg overflow-hidden">
+      <button id="qtyminus" type="button"
+        class="w-9 h-10 flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors text-lg font-medium focus:outline-none">
+        −
+      </button>
+      <input id="qtyinput" type="number" value="1" min="1"
+        class="w-12 h-10 text-center text-sm font-medium text-gray-800 border-x border-gray-300 focus:outline-none" />
+      <button id="qtyplus" type="button"
+        class="w-9 h-10 flex items-center justify-center text-gray-600 hover:bg-gray-100 transition-colors text-lg font-medium focus:outline-none">
+        +
+      </button>
+    </div>
+
+    <!-- Add to Cart Button -->
+    <button
+      id="add-to-cart-btn"
+      type="button"
+      class="webshop-product-add-button add-to-cart flex-1 text-sm py-2.5 text-center flex items-center justify-center gap-2
+             rounded-md font-medium bg-[var(--webshop-primary)] text-[hsl(var(--primary-foreground))]
+             shadow-md transition-opacity duration-300 hover:opacity-95
+             disabled:opacity-40 disabled:cursor-not-allowed"
+      data-add-to-cart=""
+      data-item=""
+      data-item-code=""
+      disabled
+    >
+      {{ _("Select all options") if product_available else _("Out of Stock") }}
+    </button>
+
+    <button
+      type="button"
+      class="webshop-product-wishlist-button wishlist-toggle shrink-0 w-11 h-11 inline-flex items-center justify-center rounded-md border border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:text-[var(--webshop-primary)] hover:border-[var(--webshop-primary)] transition-colors {{ 'is-wished text-[var(--webshop-primary)] border-[var(--webshop-primary)]' if wished else '' }}"
+      data-item-code="{{ doc.item_code }}"
+      aria-label="{{ 'Remove from Wishlist' if wished else 'Add to Wishlist' }}"
+      aria-pressed="{{ 'true' if wished else 'false' }}">
+      <svg class="wishlist-heart {{ 'fill-current' if wished else '' }}" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="{{ 'currentColor' if wished else 'none' }}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"></path>
+      </svg>
+    </button>
+
+  </div>
+
+  <!-- Selected variant SKU label -->
+  <p id="selected-variant-label" class="my-3 text-xs text-gray-400"></p>
+
+</div>
+
+<!-- ─────────────────────────────
+     Styles
+───────────────────────────── -->
+<style>
+  .pill-btn.active {
+    background-color: #1a1a2e;
+    border-color: #1a1a2e;
+    color: #ffffff;
+  }
+  .swatch-btn.active {
+    border-color: #1a1a2e !important;
+    box-shadow: 0 0 0 3px rgba(26, 26, 46, 0.15) !important;
+  }
+  .pill-btn.unavailable,
+  .swatch-btn.unavailable {
+    opacity: 0.35;
+    cursor: not-allowed;
+    text-decoration: line-through;
+    pointer-events: none;
+  }
+  #qtyinput::-webkit-inner-spin-button,
+  #qtyinput::-webkit-outer-spin-button { -webkit-appearance: none; }
+  #qtyinput { -moz-appearance: textfield; }
+</style>
+
+<!-- ─────────────────────────────
+     Script
+───────────────────────────── -->
+<script>
+
+  // ── State ──
+  const selectedAttrs  = {};
+  const totalAttrCount = {{ attr_options | length }};
+  const qtyInput       = document.getElementById("qtyinput");
+  const priceMap       = {{ variant_price_map | tojson }};
+  const stockMap       = {{ variant_stock_map | tojson }};
+  function formatVariantPrice(amount, currency) {
+      if (amount === undefined || amount === null || amount === "") return "";
+      const symbol = ["PKR", "RS", "RS."].includes(String(currency || "").toUpperCase())
+          ? "Rs"
+          : String(currency || "");
+      const formattedAmount = Number(amount).toLocaleString(undefined, {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+      });
+      return `${symbol} ${formattedAmount}`.trim();
+  }
+  frappe.ready(function () {
+    // ─────────────────────────────
+    // Attribute button click
+    // ─────────────────────────────
+    document.querySelectorAll(".swatch-btn, .pill-btn").forEach(btn => {
+        btn.addEventListener("click", function () {
+            const attr = this.dataset.attribute;
+
+            // Remove active from all buttons in this group only
+            const group = document.querySelector(`.attribute-group[data-attribute="${attr}"]`);
+            if (group) {
+                group.querySelectorAll(".swatch-btn, .pill-btn").forEach(b => {
+                    b.classList.remove("active");
+                    if (b.classList.contains("swatch-btn")) {
+                        b.style.borderColor = "transparent";
+                        b.style.boxShadow   = "0 1px 3px rgba(0,0,0,0.15)";
+                    }
+                });
+            }
+
+            // Activate clicked button
+            this.classList.add("active");
+            if (this.classList.contains("swatch-btn")) {
+                this.style.borderColor = "#1a1a2e";
+                this.style.boxShadow   = "0 0 0 3px rgba(26,26,46,0.15)";
+            }
+
+            selectedAttrs[attr] = this.dataset.value;
+
+            // Show cart section on first selection
+            document.getElementById("add-to-cart-section").classList.remove("hidden");
+
+            fetchNextAttributeAndVariant();
+        });
+    });
+
+    // ─────────────────────────────
+    // Quantity controls
+    // ─────────────────────────────
+     
+  });
+  $(document).ready(function() {
+      const $qtyInput = $("#qtyinput");
+
+      // Named functions for reuse
+      function decreaseQty() {
+          const val = parseInt($qtyInput.val()) || 1;
+          if (val > 1) $qtyInput.val(val - 1);
+      }
+
+      function increaseQty() {
+          $qtyInput.val((parseInt($qtyInput.val()) || 1) + 1);
+      }
+       $("#qtyminus").off("click");
+        $("#qtyplus").off("click");
+      // Attach events
+      $("#qtyminus").on("click", decreaseQty);
+      $("#qtyplus").on("click", increaseQty);
+
+      
+  }); 
+  // ─────────────────────────────
+  // Fetch next attribute & variant
+  // ─────────────────────────────
+  async function fetchNextAttributeAndVariant() {
+      const formData = new FormData();
+      formData.append("item_code", "{{ item_code }}");
+      formData.append("selected_attributes", JSON.stringify(selectedAttrs));
+
+      try {
+          const res = await fetch("/api/method/theme1.theme1.variant_selector.utils.get_next_attribute_and_values", {
+              method: "POST",
+              headers: { "X-Frappe-CSRF-Token": frappe.csrf_token },
+              body: formData
+          });
+
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+          const { message } = await res.json();
+          if (!message) return;
+
+          updateAttributeAvailability(message.attributes);
+
+          if (message.filtered_items?.length === 1) {
+              onVariantResolved(message.filtered_items[0]);
+          } else {
+              setCartReady(false, null);
+          }
+
+      } catch (err) {
+          console.error("Variant fetch error:", err);
+      }
+  }
+
+  // ─────────────────────────────
+  // Update available / unavailable buttons
+  // ─────────────────────────────
+  function updateAttributeAvailability(attributes) {
+      if (!attributes) return;
+
+      attributes.forEach(attr => {
+          const group = document.querySelector(`.attribute-group[data-attribute="${attr.attribute}"]`);
+          if (!group) return;
+
+          group.querySelectorAll(".swatch-btn, .pill-btn").forEach(btn => {
+              const match = attr.values?.find(v => v.attribute_value === btn.dataset.value);
+
+              if (match?.disabled) {
+                  btn.classList.add("unavailable");
+                  btn.disabled = true;
+              } else {
+                  btn.classList.remove("unavailable");
+                  btn.disabled = false;
+              }
+          });
+      });
+  }
+
+  // ─────────────────────────────
+  // Variant fully resolved
+  // ─────────────────────────────
+  function onVariantResolved(variantCode) {
+      const price        = priceMap[variantCode];
+      const stock        = stockMap[variantCode] || { available: false, stock_qty: 0 };
+      const priceEl      = document.getElementById("variant-price");
+      const priceNoteEl  = document.getElementById("variant-price-note");
+
+      if (priceEl) {
+          if (price?.price) {
+             
+              priceEl.textContent = price.formatted_price || price.price_str || formatVariantPrice(price.price, price.currency) || "Price not available";
+              priceEl.classList.remove("text-gray-400");
+              priceEl.classList.add("text-gray-900");
+              if (priceNoteEl) priceNoteEl.classList.remove("hidden");
+          } else {
+              priceEl.textContent = "Price not available";
+              priceEl.classList.add("text-gray-400");
+              priceEl.classList.remove("text-gray-900");
+              if (priceNoteEl) priceNoteEl.classList.add("hidden");
+          }
+      }
+
+      setCartReady(Boolean(stock.available), variantCode, stock.available ? "available" : "out-of-stock");
+  }
+
+  // ─────────────────────────────
+  // Enable / disable cart button
+  // ─────────────────────────────
+  function setCartReady(ready, variantCode, state) {
+      const btn        = document.getElementById("add-to-cart-btn");
+      const label      = document.getElementById("selected-variant-label");
+      const priceEl    = document.getElementById("variant-price");
+      const priceNoteEl = document.getElementById("variant-price-note");
+      const stockStatus = document.getElementById("variant-stock-status");
+      if (ready && variantCode) {
+          btn.disabled          = false;
+          btn.dataset.addToCart = "1";
+          btn.dataset.item      = variantCode;
+          btn.dataset.itemCode  = variantCode;
+          btn.textContent       = "Add to Cart";
+          if (label) label.textContent = `SKU: ${variantCode}`;
+          if (stockStatus) {
+              stockStatus.textContent = "In stock";
+              stockStatus.classList.remove("text-red-700", "text-gray-500");
+              stockStatus.classList.add("text-green-700");
+          }
+      } else if (state === "out-of-stock" && variantCode) {
+          btn.disabled          = true;
+          btn.dataset.addToCart = "";
+          btn.dataset.item      = "";
+          btn.dataset.itemCode  = "";
+          btn.textContent       = "Out of Stock";
+          if (label) label.textContent = `SKU: ${variantCode}`;
+          if (stockStatus) {
+              stockStatus.textContent = "Out of stock";
+              stockStatus.classList.remove("text-green-700", "text-gray-500");
+              stockStatus.classList.add("text-red-700");
+          }
+      } else {
+          btn.disabled          = true;
+          btn.dataset.addToCart = "";
+          btn.dataset.item      = "";
+          btn.dataset.itemCode  = "";
+          btn.textContent       = "Select all options";
+          if (stockStatus) {
+              stockStatus.textContent = "Select options to check availability";
+              stockStatus.classList.remove("text-green-700", "text-red-700");
+              stockStatus.classList.add("text-gray-500");
+          }
+          // if (label) label.textContent     = "";
+          // if (priceEl) priceEl.textContent = "";
+          if (priceNoteEl) priceNoteEl.classList.add("hidden");
+      }
+  }
+ 
+
+  // ─────────────────────────────
+  // Auto-select first option per group on load
+  // ─────────────────────────────
+  frappe.ready(function () {
+    document.querySelectorAll(".attribute-group").forEach(group => {
+        group.querySelector(".swatch-btn:not(:disabled), .pill-btn:not(:disabled)")?.click();
+    });
+  });
+  {% include "templates/generators/item/item_configure.js" %}
+
+</script>
+
+{% endif %}

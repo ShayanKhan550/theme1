@@ -1,0 +1,10 @@
+<div class="section-padding">
+  <div class="container-main grid items-center gap-12 lg:grid-cols-2">
+    <div class="aspect-[4/5] overflow-hidden rounded-lg bg-[hsl(var(--muted))] {{ 'lg:order-2' if image_right else '' }}"><img src="{{ image }}" alt="{{ image_alt or heading }}" class="h-full w-full object-cover" loading="lazy"></div>
+    <div>
+      <h2 class="font-display mb-6 text-3xl font-bold text-[var(--webshop-text)]">{{ heading }}</h2>
+      <div class="storefront-prose space-y-4 leading-relaxed text-[hsl(var(--muted-foreground))]">{{ frappe.utils.md_to_html(content) | safe }}</div>
+      {% if button_url %}<a href="{{ button_url }}" class="mt-8 inline-flex items-center gap-2 rounded-md px-8 py-3 text-sm font-medium" style="background:var(--webshop-primary); color:hsl(var(--primary-foreground)); box-shadow:var(--shadow-elevated);">{{ button_label or "Learn more" }} <span aria-hidden="true">→</span></a>{% endif %}
+    </div>
+  </div>
+</div>

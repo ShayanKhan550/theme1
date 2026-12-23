@@ -1,0 +1,14 @@
+{% extends "theme1/templates/webshop/base.html" %}
+
+{% block content %}
+{% set active_theme = (theme and theme.name) or frappe.db.get_single_value("Website Settings", "website_theme") %}
+{% if active_theme == "Theme3" %}
+  {% include "theme3/www/shop_content.html" %}
+{% elif active_theme == "Theme2" %}
+  {% include "theme2/www/shop_content.html" %}
+{% elif active_theme == "Webshop Theme" %}
+  {% include "webshop_theme/www/shop_content.html" %}
+{% else %}
+  {% include "theme1/www/shop_content.html" %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,84 @@
+{% set active_theme = (theme and theme.name) or frappe.db.get_single_value("Website Settings", "website_theme") %}
+{% if active_theme == "Theme3" %}
+{% include "theme3/theme3/web_template/storefront_product_grid/storefront_product_grid.html" %}
+{% elif active_theme == "Theme2" %}
+{% include "theme2/theme2/web_template/storefront_product_grid/storefront_product_grid.html" %}
+{% elif active_theme == "Webshop Theme" %}
+{% include "webshop_theme/webshop_theme/web_template/storefront_product_grid/storefront_product_grid.html" %}
+{% else %}
+<section class="w-full bg-[#F4F3F1] py-12 lg:py-20 border-b border-[#E8E6E1]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  
+  {# Section Header with Title & Filter Buttons #}
+  <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+    <div>
+      <span class="text-[11px] font-semibold uppercase tracking-widest text-[#777777] block mb-2">
+        {{ eyebrow or "PERENNIAL EDITIONS" }}
+      </span>
+      <h2 class="font-display text-3xl sm:text-4xl font-normal text-[#0F0F0F] tracking-tight">
+        {{ title or "Flagship Best Sellers" }}
+      </h2>
+    </div>
+
+    {# Filter Tabs (Stitch Screen 1) #}
+    <div class="flex flex-wrap items-center gap-1.5">
+      <a href="/shop" class="px-4 py-2 bg-[#0F0F0F] text-white text-[11px] font-semibold uppercase tracking-wider transition-colors">
+        All Essentials
+      </a>
+      <a href="/shop?category=Knitwear" class="px-4 py-2 bg-[#FAF9F6] hover:bg-[#EFEEEB] text-[#0F0F0F] border border-[#E8E6E1] text-[11px] font-semibold uppercase tracking-wider transition-colors">
+        Knitwear
+      </a>
+      <a href="/shop?category=Living" class="px-4 py-2 bg-[#FAF9F6] hover:bg-[#EFEEEB] text-[#0F0F0F] border border-[#E8E6E1] text-[11px] font-semibold uppercase tracking-wider transition-colors">
+        Objects
+      </a>
+      <a href="/shop?sort=discount" class="px-4 py-2 bg-[#FAF9F6] hover:bg-[#EFEEEB] text-[#0F0F0F] border border-[#E8E6E1] text-[11px] font-semibold uppercase tracking-wider transition-colors">
+        Archive Editions
+      </a>
+    </div>
+  </div>
+
+  {# Fetch Real Frappe Website Items #}
+  {% set product_list = [] %}
+  {% for index in ['1','2','3','4','5','6','7','8'] %}
+    {% set item_name = values['item_' + index] if values else none %}
+    {% if item_name %}
+      {% set p = get_storefront_product(item_name) %}
+      {% if p %}{% set _ = product_list.append(p) %}{% endif %}
+    {% endif %}
+  {% endfor %}
+
+  {% if not product_list and frappe %}
+    {% set auto_items = frappe.get_all("Website Item", filters={"published": 1}, fields=["name"], limit=8) %}
+    {% for it in auto_items %}
+      {% set p = get_storefront_product(it.name) %}
+      {% if p %}{% set _ = product_list.append(p) %}{% endif %}
+    {% endfor %}
+  {% endif %}
+
+  {# 4-Column Product Cards Grid #}
+    {% if product_list %}
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for p in product_list %}
+          {% include "theme1/templates/webshop/includes/product_card.html" %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="py-12 text-center border border-[#E8E6E1] bg-white">
+        <p class="text-sm text-[#777777]">No published products available currently.</p>
+        <a href="/shop" class="mt-4 inline-flex items-center gap-2 px-6 py-2.5 bg-[#0F0F0F] text-white text-xs font-semibold uppercase tracking-wider">
+          Browse Shop
+        </a>
+      </div>
+    {% endif %}
+
+  {# Explore All Action #}
+  <div class="mt-12 text-center">
+    <a href="/shop" class="inline-flex items-center gap-2 border-b border-[#0F0F0F] pb-1 text-xs uppercase tracking-widest font-semibold text-[#0F0F0F] hover:text-[#777777] hover:border-[#777777] transition-colors">
+      <span>Discover All Editions</span>
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
+  </div>
+
+  </div>
+</section>
+{% endif %}

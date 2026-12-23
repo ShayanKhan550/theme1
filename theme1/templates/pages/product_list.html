@@ -1,0 +1,46 @@
+{% extends "theme1/templates/webshop/base.html" %}
+
+{% block page_content %}
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-3xl font-bold mb-6 text-gray-800">Shop</h1>
+
+    <!-- Filter Sidebar would go here -->
+
+    <!-- Product Grid -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        {% for item in items %}
+        <div
+            class="group relative bg-white border border-gray-200 rounded-lg shadow-sm hover:shadow-md transition-all duration-300">
+            <div class="aspect-w-1 aspect-h-1 overflow-hidden rounded-t-lg bg-gray-200 group-hover:opacity-75">
+                <img src="{{ item.website_image or '/assets/frappe/images/default-image.png' }}"
+                    alt="{{ item.item_name }}" class="object-cover object-center w-full h-full">
+            </div>
+            <div class="p-4 flex flex-col justify-between h-32">
+                <div>
+                    <h3 class="text-sm text-gray-700">
+                        <a href="/{{ item.route }}">
+                            <span aria-hidden="true" class="absolute inset-0"></span>
+                            {{ item.web_item_name or item.item_name }}
+                        </a>
+                    </h3>
+                    <p class="mt-1 text-sm text-gray-500">{{ item.brand or '' }}</p>
+                </div>
+                <p class="text-sm font-medium text-gray-900">{{ item.formatted_price }}</p>
+            </div>
+            <!-- Add to Cart Button (Hidden by default, shown on hover) -->
+            <button
+                class="absolute bottom-4 right-4 bg-blue-600 text-white p-2 rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-300 shadow-lg z-10">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z">
+                    </path>
+                </svg>
+            </button>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    <!-- TODO: Implement standard Frappe pagination macro -->
+</div>
+{% endblock %}

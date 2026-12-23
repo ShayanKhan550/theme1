@@ -1,0 +1,32 @@
+{% extends "theme1/templates/webshop/base.html" %}
+
+{% block content %}
+
+<div class="webshop-page">
+ 
+
+    <main class="">
+        
+        {% if not no_header %}
+            {{ header | safe }}
+        {% endif %}
+
+        {% if page_builder_html %}
+            {{ page_builder_html | safe }}
+        {% else %}
+            {{ main_section | safe }}
+        {% endif %}
+
+    </main>
+
+    {% for web_template, styles in (page_builder_styles or {}).items() %}
+        {% for block_style in styles %}<style data-web-template="{{ web_template }}">{{ block_style | safe }}</style>{% endfor %}
+    {% endfor %}
+
+    {% for web_template, scripts in (page_builder_scripts or {}).items() %}
+        {% for block_script in scripts %}<script data-web-template="{{ web_template }}">{{ block_script | safe }}</script>{% endfor %}
+    {% endfor %}
+
+</div>
+
+{% endblock %}

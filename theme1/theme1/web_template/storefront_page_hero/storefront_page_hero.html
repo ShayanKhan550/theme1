@@ -1,0 +1,7 @@
+<div class="section-padding bg-[hsl(var(--muted))]/50">
+  <div class="container-main max-w-3xl {{ 'mx-auto text-center' if centered else '' }}">
+    {% if eyebrow %}<p class="mb-4 text-sm font-medium uppercase tracking-widest text-[hsl(var(--secondary))]">{{ eyebrow }}</p>{% endif %}
+    <h1 class="font-display mb-6 text-4xl font-bold text-[var(--webshop-text)] sm:text-5xl">{{ title }}{% if accent_text %} <span class="text-[var(--webshop-primary)]">{{ accent_text }}</span>{% endif %}</h1>
+    {% if description %}<p class="text-lg leading-relaxed text-[hsl(var(--muted-foreground))]">{{ description }}</p>{% endif %}
+  </div>
+</div>

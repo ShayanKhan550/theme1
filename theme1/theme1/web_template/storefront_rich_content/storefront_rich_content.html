@@ -1,0 +1,7 @@
+<div class="section-padding {{ 'bg-[hsl(var(--muted))]/50' if muted_background else '' }}">
+  <div class="container-main max-w-3xl">
+    {% if heading %}<h2 class="font-display mb-6 text-3xl font-bold text-[var(--webshop-text)]">{{ heading }}</h2>{% endif %}
+    <div class="storefront-prose space-y-5 leading-8 text-[hsl(var(--muted-foreground))]">{{ frappe.utils.md_to_html(content) | safe }}</div>
+    {% if button_url %}<a href="{{ button_url }}" class="mt-8 inline-flex items-center gap-2 rounded-md px-8 py-3 text-sm font-medium" style="background:var(--webshop-primary); color:hsl(var(--primary-foreground)); box-shadow:var(--shadow-elevated);">{{ button_label or "Learn more" }} <span aria-hidden="true">→</span></a>{% endif %}
+  </div>
+</div>

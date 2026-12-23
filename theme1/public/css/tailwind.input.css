@@ -1,0 +1,43 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap');
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css";
+
+@source "../../**/*.{html,js,py}";
+@source "../../../webshop_theme/**/*.{html,js,py}";
+@source inline("hidden md:flex md:hidden lg:flex xl:flex xl:hidden block flex inline-flex grid");
+
+@theme inline {
+  --color-primary: var(--theme1-primary, #0F0F0F);
+  --color-primary-foreground: #FFFFFF;
+  --color-secondary: #715B32;
+  --color-secondary-foreground: #FFFFFF;
+  --color-accent: #D3122A;
+  --color-accent-teal: #98D8CA;
+  --color-accent-gold: #C2A676;
+  --color-background: var(--theme1-background, #FAF9F6);
+  --color-foreground: var(--theme1-text, #1A1C1A);
+  --color-canvas-base: #FAF9F6;
+  --color-canvas-subtle: #F5F4F0;
+  --color-surface: #FAF9F6;
+  --color-surface-container-lowest: #FFFFFF;
+  --color-surface-container-low: #F4F3F1;
+  --color-surface-container: #EFEEEB;
+  --color-surface-container-high: #E9E8E5;
+  --color-surface-container-highest: #E3E2E0;
+  --color-border-delicate: #E8E6E1;
+  --color-text-muted: #777777;
+  --color-badge-sale: #D3122A;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #1A1C1A;
+  --color-border: #E8E6E1;
+  --color-input: #E8E6E1;
+  --color-ring: var(--theme1-primary, #0F0F0F);
+  --font-display: 'Poppins', sans-serif;
+  --font-body: 'Poppins', sans-serif;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: var(--color-canvas-base, #FAF9F6);
+  color: var(--color-foreground, #1A1C1A);
+}

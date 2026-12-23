@@ -1,0 +1,5 @@
+{"doctype":"Web Template","name":"Storefront Stats","module":"Theme1","standard":1,"type":"Section","template":"","fields":[
+ {"fieldname":"stats","fieldtype":"Table Break","label":"Statistics"},
+ {"fieldname":"value","fieldtype":"Data","label":"Value","reqd":1},
+ {"fieldname":"label","fieldtype":"Data","label":"Label","reqd":1}
+]}

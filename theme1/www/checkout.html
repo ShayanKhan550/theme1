@@ -1,0 +1,337 @@
+{% extends "theme1/templates/webshop/base.html" %}
+
+{% block navbar %}
+{# ---------- DISTRACTION-FREE TOP BAR (Stitch Screen 4) ---------- #}
+<header class="w-full bg-[#FAF9F6] border-b border-[#E8E6E1] py-4 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-7xl mx-auto flex items-center justify-between">
+    <a href="/cart" class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-[#777777] hover:text-[#0F0F0F] transition-colors font-semibold group">
+      <svg class="w-4 h-4 transition-transform group-hover:-translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+      <span>Return to Cart</span>
+    </a>
+    
+    <div class="flex items-center justify-center">
+      <a href="/" class="font-display text-2xl font-bold uppercase tracking-widest text-[#0F0F0F]">
+        {{ frappe.db.get_single_value("Website Settings", "app_name") or "ATELIER" }}
+      </a>
+    </div>
+
+    <div class="hidden sm:flex items-center gap-2 bg-[#F4F3F1] px-3.5 py-1.5 rounded-full border border-[#E8E6E1]">
+      <svg class="w-3.5 h-3.5 text-[#715B32]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <span class="text-[10px] tracking-wider uppercase text-[#5A5A5A] font-semibold">
+        256-Bit SSL Encrypted
+      </span>
+    </div>
+  </div>
+</header>
+{% endblock %}
+
+{% block footer %}
+{# Minimal Distraction-free footer #}
+<footer class="w-full bg-[#FAF9F6] border-t border-[#E8E6E1] py-6 px-4 text-center">
+  <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-6 text-[10px] uppercase tracking-wider text-[#777777]">
+    <a href="/privacy" class="hover:text-[#0F0F0F]">Privacy Protocol</a>
+    <span>•</span>
+    <a href="/terms" class="hover:text-[#0F0F0F]">Terms of Service</a>
+    <span>•</span>
+    <a href="/contact" class="hover:text-[#0F0F0F]">Client Concierge</a>
+  </div>
+</footer>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-screen w-full bg-[#FAF9F6] py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    
+    {# Step-by-Step Progress Bar (Stitch Screen 4) #}
+    <nav aria-label="Checkout Progress" class="w-full pb-8">
+      <div class="max-w-2xl mx-auto flex items-center justify-between relative">
+        <div class="absolute left-0 top-1/2 -translate-y-1/2 w-full h-[1px] bg-[#E8E6E1] -z-0"></div>
+        <div class="flex items-center gap-2 bg-[#FAF9F6] px-3 relative z-10">
+          <span class="w-6 h-6 rounded-full bg-[#0F0F0F] text-white text-[10px] font-bold flex items-center justify-center">1</span>
+          <span class="text-[10px] uppercase tracking-widest text-[#0F0F0F] font-bold">Information</span>
+        </div>
+        <div class="flex items-center gap-2 bg-[#FAF9F6] px-3 relative z-10">
+          <span class="w-6 h-6 rounded-full bg-[#E9E8E5] text-[#777777] text-[10px] font-bold flex items-center justify-center">2</span>
+          <span class="text-[10px] uppercase tracking-widest text-[#777777]">Shipping</span>
+        </div>
+        <div class="flex items-center gap-2 bg-[#FAF9F6] px-3 relative z-10">
+          <span class="w-6 h-6 rounded-full bg-[#E9E8E5] text-[#777777] text-[10px] font-bold flex items-center justify-center">3</span>
+          <span class="text-[10px] uppercase tracking-widest text-[#777777]">Payment</span>
+        </div>
+        <div class="flex items-center gap-2 bg-[#FAF9F6] px-3 relative z-10">
+          <span class="w-6 h-6 rounded-full bg-[#E9E8E5] text-[#777777] text-[10px] font-bold flex items-center justify-center">4</span>
+          <span class="text-[10px] uppercase tracking-widest text-[#777777]">Review</span>
+        </div>
+      </div>
+    </nav>
+
+    {% if has_items %}
+    <form id="checkout-form" class="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start pb-16" novalidate>
+      
+      {# LEFT PANEL: CHECKOUT FORM (Col 7 / 60%) #}
+      <div class="lg:col-span-7 flex flex-col space-y-10">
+        
+        {# Express Checkout Accelerators (Stitch Screen 4) #}
+        <div class="p-5 bg-[#F5F4F0] border border-[#E8E6E1] flex flex-col gap-3">
+          <p class="text-[10px] uppercase tracking-widest text-center text-[#777777] font-semibold">
+            Express Checkout Accelerators
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" class="h-11 bg-[#5A31F4] text-white rounded font-bold text-xs flex items-center justify-center hover:opacity-95 transition-opacity">
+              Shop Pay
+            </button>
+            <button type="button" class="h-11 bg-[#0F0F0F] text-white rounded font-bold text-xs flex items-center justify-center gap-1.5 hover:bg-neutral-800 transition-colors">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 170 170"><path d="M150.37 130.25c-2.45 5.66-5.35 10.87-8.71 15.66-4.58 6.53-8.33 11.05-11.22 13.56-4.48 4.12-9.28 6.23-14.42 6.35-3.69 0-8.14-1.05-13.32-3.18-5.19-2.12-9.97-3.17-14.34-3.17-4.58 0-9.49 1.05-14.74 3.17-5.26 2.13-9.5 3.24-12.74 3.35-4.35.13-9.16-1.9-14.41-6.08-3.69-3.04-7.67-7.81-11.96-14.32-5.74-8.71-10.28-18.78-13.62-30.21-3.34-11.43-5.01-22.39-5.01-32.87 0-14.33 3.69-26.01 11.07-35.04 7.37-9.04 16.59-13.68 27.65-13.93 4.8.12 10.15 1.47 16.06 4.05 5.91 2.58 9.77 3.93 11.58 4.05 1.57-.24 5.66-1.65 12.28-4.24 6.62-2.58 12.16-3.8 16.63-3.65 12.48.97 22.25 5.76 29.31 14.36-10.99 6.66-16.36 15.66-16.11 27.02.24 9.17 3.8 16.92 10.67 23.25 6.87 6.33 14.9 9.88 24.08 10.64-2.23 6.68-4.99 13.72-8.29 21.13zM119.22 33.15c0-7.27 2.66-14.13 7.98-20.58 5.32-6.45 11.83-10.74 19.53-12.87 1.05 7.15-1.12 14.07-6.52 20.76-5.4 6.69-12.2 10.92-20.4 12.69-.2-0.89-.59-1.92-.59-3.08z"/></svg>
+              <span>Pay</span>
+            </button>
+            <button type="button" class="h-11 bg-[#FFC439] text-[#003087] rounded font-bold text-xs flex items-center justify-center hover:opacity-95 transition-opacity">
+              PayPal
+            </button>
+          </div>
+        </div>
+
+        <div class="relative flex items-center justify-center">
+          <div class="border-t border-[#E8E6E1] w-full"></div>
+          <span class="bg-[#FAF9F6] px-4 text-[10px] uppercase tracking-widest text-[#777777] whitespace-nowrap font-semibold">
+            Or Standard Checkout
+          </span>
+          <div class="border-t border-[#E8E6E1] w-full"></div>
+        </div>
+
+        {# Contact Information #}
+        <section class="space-y-3">
+          <div class="flex items-baseline justify-between">
+            <h2 class="font-display text-2xl font-normal text-[#0F0F0F]">Contact Information</h2>
+            {% if frappe.session.user == "Guest" %}
+              <span class="text-xs text-[#777777]">
+                Have an account? <a href="/login?redirect-to=/checkout" class="text-[#0F0F0F] underline font-semibold">Sign In</a>
+              </span>
+            {% endif %}
+          </div>
+          <div>
+            <label for="email" class="block text-[10px] uppercase tracking-widest text-[#5A5A5A] font-semibold mb-1">Email Address</label>
+            <input id="email" name="email" type="email" value="{{ customer_email }}" autocomplete="email" required placeholder="name@domain.com"
+                   class="w-full h-11 px-4 bg-[#FFFFFF] border border-[#E8E6E1] text-xs text-[#0F0F0F] focus:outline-none focus:border-[#0F0F0F]">
+          </div>
+        </section>
+
+        {# Shipping Address #}
+        <section class="space-y-3 pt-2">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-2xl font-normal text-[#0F0F0F]">Shipping Destination</h2>
+            <span class="text-[10px] uppercase tracking-widest text-[#777777]">Verified Courier</span>
+          </div>
+
+          <div class="space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] uppercase tracking-widest text-[#5A5A5A] font-semibold mb-1">First Name</label>
+                <input name="first_name" type="text" autocomplete="given-name" required placeholder="First name"
+                       class="w-full h-11 px-4 bg-[#FFFFFF] border border-[#E8E6E1] text-xs text-[#0F0F0F] focus:outline-none focus:border-[#0F0F0F]">
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-widest text-[#5A5A5A] font-semibold mb-1">Last Name</label>
+                <input name="last_name" type="text" autocomplete="family-name" required placeholder="Last name"
+                       class="w-full h-11 px-4 bg-[#FFFFFF] border border-[#E8E6E1] text-xs text-[#0F0F0F] focus:outline-none focus:border-[#0F0F0F]">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[10px] uppercase tracking-widest text-[#5A5A5A] font-semibold mb-1">Street Address</label>
+              <input name="address" type="text" autocomplete="street-address" required placeholder="House number and street name"
+                     class="w-full h-11 px-4 bg-[#FFFFFF] border border-[#E8E6E1] text-xs text-[#0F0F0F] focus:outline-none focus:border-[#0F0F0F]">
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[10px] uppercase tracking-widest text-[#5A5A5A] font-semibold mb-1">City</label>
+                <input name="city" type="text" autocomplete="address-level2" required placeholder="City"
+                       class="w-full h-11 px-4 bg-[#FFFFFF] border border-[#E8E6E1] text-xs text-[#0F0F0F] focus:outline-none focus:border-[#0F0F0F]">
+              </div>
+              <div>
+                <label class="block text-[10px] uppercase tracking-widest text-[#5A5A5A] font-semibold mb-1">Phone Number</label>
+                <input name="phone" type="tel" autocomplete="tel" required placeholder="+1 555 019 2834"
+                       class="w-full h-11 px-4 bg-[#FFFFFF] border border-[#E8E6E1] text-xs text-[#0F0F0F] focus:outline-none focus:border-[#0F0F0F]">
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {# Shipping Method (Stitch Screen 4) #}
+        <section class="space-y-3 pt-2">
+          <h2 class="font-display text-2xl font-normal text-[#0F0F0F]">Shipping Method</h2>
+          <div class="border border-[#E8E6E1] bg-[#FFFFFF] divide-y divide-[#E8E6E1]">
+            <label class="flex items-center justify-between p-4 cursor-pointer hover:bg-[#F4F3F1] transition-colors">
+              <div class="flex items-center gap-3">
+                <input checked class="w-4 h-4 accent-[#0F0F0F] cursor-pointer" name="shipping_method" type="radio" value="0.00">
+                <div>
+                  <p class="text-xs font-semibold text-[#0F0F0F]">Standard Courier (3–5 business days)</p>
+                  <p class="text-[11px] text-[#777777]">Complimentary insured ground transport on luxury orders</p>
+                </div>
+              </div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#0F0F0F]">Free</span>
+            </label>
+          </div>
+        </section>
+
+        {# Payment Method #}
+        <section class="space-y-3 pt-2">
+          <div class="flex items-baseline justify-between">
+            <h2 class="font-display text-2xl font-normal text-[#0F0F0F]">Payment Selection</h2>
+            <span class="text-[10px] uppercase tracking-widest text-[#777777]">Encrypted &amp; Verified</span>
+          </div>
+
+          <div class="border border-[#E8E6E1] bg-[#FFFFFF] divide-y divide-[#E8E6E1]">
+            <label class="flex items-center justify-between p-4 cursor-pointer hover:bg-[#F4F3F1] transition-colors">
+              <div class="flex items-center gap-3">
+                <input checked class="w-4 h-4 accent-[#0F0F0F] cursor-pointer" id="pay-cod" name="payment_method" type="radio" value="Cash on Delivery">
+                <div>
+                  <p class="text-xs font-semibold text-[#0F0F0F]">Cash on Delivery (COD)</p>
+                  <p class="text-[11px] text-[#777777]">Pay seamlessly upon doorstep presentation</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 bg-[#FAF9F6] border border-[#E8E6E1] text-[9px] font-mono text-[#0F0F0F] font-bold">COD</span>
+            </label>
+          </div>
+        </section>
+
+        {# Submit / Complete Order #}
+        <div class="pt-4 space-y-3">
+          <div id="checkout-error" class="hidden p-3 bg-red-50 border border-red-200 text-xs text-red-700"></div>
+          <button id="complete-order" type="submit" class="w-full h-14 bg-[#0F0F0F] hover:bg-[#2A2A2A] text-white transition-all flex items-center justify-center gap-2 text-xs uppercase tracking-widest font-semibold shadow-md active:scale-[0.99]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            <span id="complete-order-label">Complete Order — {{ formatted_grand_total }}</span>
+          </button>
+          <p class="text-center text-[10px] text-[#777777] uppercase tracking-wider">
+            By placing your order, you agree to Atelier’s bespoke Terms of Service &amp; privacy protocol.
+          </p>
+        </div>
+
+      </div>
+
+      {# RIGHT PANEL: ORDER SUMMARY & COST BREAKDOWN (Col 5 / 40% Sticky) #}
+      <div class="lg:col-span-5 bg-[#F5F4F0] p-6 sm:p-8 border border-[#E8E6E1] space-y-6 lg:sticky lg:top-8">
+        
+        {# Item Listing #}
+        <div class="space-y-4">
+          <div class="flex items-center justify-between border-b border-[#E8E6E1] pb-3">
+            <h3 class="font-display text-lg font-normal text-[#0F0F0F]">Order Selection</h3>
+            <span class="text-[10px] uppercase tracking-widest text-[#777777] font-semibold">Bag Summary</span>
+          </div>
+
+          <div class="divide-y divide-[#E8E6E1]/70">
+            {% for item in cart_items %}
+              <div class="flex items-center gap-3.5 py-3 first:pt-0">
+                <div class="relative w-16 h-20 bg-[#E9E8E5] border border-[#E8E6E1] flex-shrink-0 overflow-hidden">
+                  <img src="{{ item.image or '/assets/theme1/images/placeholder.svg' }}" alt="{{ item.item_name }}" class="w-full h-full object-cover">
+                  <span class="absolute top-1 right-1 w-4 h-4 bg-[#0F0F0F] text-white text-[8px] font-bold flex items-center justify-center rounded-full">
+                    {{ item.qty | int }}
+                  </span>
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h4 class="text-xs font-semibold text-[#0F0F0F] truncate">{{ item.item_name }}</h4>
+                  <p class="text-[10px] text-[#777777] mt-0.5">Quantity: {{ item.qty | int }}</p>
+                </div>
+                <div class="text-right flex-shrink-0">
+                  <span class="text-xs font-bold text-[#0F0F0F]">{{ item.formatted_rate or item.rate }}</span>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        {# Calculations #}
+        <div class="border-t border-[#E8E6E1] pt-4 space-y-2 text-xs">
+          <div class="flex justify-between text-[#5A5A5A]">
+            <span>Subtotal</span>
+            <span class="font-semibold text-[#0F0F0F]">{{ formatted_grand_total }}</span>
+          </div>
+          <div class="flex justify-between text-[#5A5A5A]">
+            <span>Shipping</span>
+            <span class="font-semibold text-[#0F0F0F]">Free</span>
+          </div>
+          <div class="border-t border-[#E8E6E1] pt-3 flex items-baseline justify-between">
+            <span class="font-display text-base font-semibold text-[#0F0F0F]">Total Due</span>
+            <span class="font-display text-xl font-bold text-[#0F0F0F]">{{ formatted_grand_total }}</span>
+          </div>
+        </div>
+
+        {# Atelier Assurance Box (Stitch Screen 4) #}
+        <div class="p-4 bg-[#FFFFFF] border border-[#E8E6E1] space-y-2.5">
+          <h4 class="text-[10px] uppercase tracking-widest text-[#0F0F0F] font-bold flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5 text-[#715B32]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>The Atelier Assurance</span>
+          </h4>
+          <ul class="space-y-1.5 text-[11px] text-[#5A5A5A]">
+            <li class="flex items-start gap-2">
+              <span>•</span>
+              <span>Fully insured transit with mandatory direct signature delivery.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span>•</span>
+              <span>100% Carbon-neutral distribution &amp; sustainable packaging.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span>•</span>
+              <span>30-Day complimentary concierge returns and exchanges.</span>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+
+    </form>
+    {% else %}
+      <div class="py-24 text-center max-w-md mx-auto">
+        <svg class="w-12 h-12 text-[#D8D6D0] mx-auto mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        <h2 class="text-xl font-semibold uppercase tracking-wide text-[#0F0F0F]">Your Bag is Empty</h2>
+        <p class="text-xs text-[#777777] mt-1 mb-6">Explore our curated collections to select pieces for checkout.</p>
+        <a href="/shop" class="px-6 py-3 bg-[#0F0F0F] text-white text-[11px] font-semibold uppercase tracking-widest hover:bg-[#2A2A2A] transition-colors">
+          Explore Collection
+        </a>
+      </div>
+    {% endif %}
+
+  </div>
+</div>
+
+<script>
+  frappe.ready(function() {
+    $("#checkout-form").on("submit", function(e) {
+      e.preventDefault();
+      var $btn = $("#complete-order");
+      var $error = $("#checkout-error");
+      $error.addClass("hidden").text("");
+      $btn.prop("disabled", true).addClass("opacity-70").text("Processing Order...");
+
+      var formData = {
+        email: $("input[name='email']").val(),
+        first_name: $("input[name='first_name']").val(),
+        last_name: $("input[name='last_name']").val(),
+        address: $("input[name='address']").val(),
+        city: $("input[name='city']").val(),
+        phone: $("input[name='phone']").val(),
+        payment_method: $("input[name='payment_method']:checked").val() || "Cash on Delivery"
+      };
+
+      frappe.call({
+        method: "theme1.cart.complete_checkout",
+        args: formData,
+        callback: function(r) {
+          if (r.message && r.message.success) {
+            window.location.href = r.message.redirect || "/thank-you";
+          } else {
+            $btn.prop("disabled", false).removeClass("opacity-70").text("Complete Order");
+            var msg = (r.message && r.message.message) || "Unable to finalize order. Please review your information.";
+            $error.removeClass("hidden").text(msg);
+          }
+        },
+        error: function(err) {
+          $btn.prop("disabled", false).removeClass("opacity-70").text("Complete Order");
+          $error.removeClass("hidden").text("Server encountered an issue. Please retry.");
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}

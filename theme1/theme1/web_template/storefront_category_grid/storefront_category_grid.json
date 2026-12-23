@@ -1,0 +1,20 @@
+{
+ "doctype": "Web Template",
+ "name": "Storefront Category Grid",
+ "module": "Theme1",
+ "standard": 1,
+ "type": "Section",
+ "template": "",
+ "fields": [
+  {"fieldname": "title", "fieldtype": "Data", "label": "Title", "reqd": 1},
+  {"fieldname": "subtitle", "fieldtype": "Data", "label": "Subtitle"},
+  {"fieldname": "category_1", "fieldtype": "Link", "label": "Category 1", "options": "Item Group"},
+  {"fieldname": "category_2", "fieldtype": "Link", "label": "Category 2", "options": "Item Group"},
+  {"fieldname": "category_3", "fieldtype": "Link", "label": "Category 3", "options": "Item Group"},
+  {"fieldname": "category_4", "fieldtype": "Link", "label": "Category 4", "options": "Item Group"},
+  {"fieldname": "category_5", "fieldtype": "Link", "label": "Category 5", "options": "Item Group"},
+  {"fieldname": "category_6", "fieldtype": "Link", "label": "Category 6", "options": "Item Group"},
+  {"fieldname": "category_7", "fieldtype": "Link", "label": "Category 7", "options": "Item Group"},
+  {"fieldname": "category_8", "fieldtype": "Link", "label": "Category 8", "options": "Item Group"}
+ ]
+}

@@ -1,0 +1,67 @@
+{% set active_theme = (theme and theme.name) or frappe.db.get_single_value("Website Settings", "website_theme") %}
+{% if active_theme == "Theme3" %}
+{% include "theme3/theme3/web_template/storefront_category_grid/storefront_category_grid.html" %}
+{% elif active_theme == "Theme2" %}
+{% include "theme2/theme2/web_template/storefront_category_grid/storefront_category_grid.html" %}
+{% elif active_theme == "Webshop Theme" %}
+{% include "webshop_theme/webshop_theme/web_template/storefront_category_grid/storefront_category_grid.html" %}
+{% else %}
+<section class="w-full bg-[#FAF9F6] py-12 lg:py-20 border-b border-[#E8E6E1]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+  
+  {# Section Header #}
+  <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+    <div>
+      <span class="text-[11px] font-semibold uppercase tracking-widest text-[#777777] block mb-2">
+        {{ eyebrow or "CURATED DIRECTORY" }}
+      </span>
+      <h2 class="font-display text-3xl sm:text-4xl font-normal text-[#0F0F0F] tracking-tight">
+        {{ title or "Explore By Architecture & Discipline" }}
+      </h2>
+    </div>
+    <a class="font-semibold text-[11px] uppercase tracking-wider text-[#0F0F0F] hover:text-[#777777] transition-colors flex items-center gap-1.5" href="/shop">
+      <span>View Complete Index</span>
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+    </a>
+  </div>
+
+  {# 4-Card Grid #}
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    {% set local_fallbacks = [
+      '/files/master-the-art-of-eastern-elegance-with-kurta-trouser-shalwar-kameez-waistcoat-and-more-from-muraqsh-823246.webp',
+      '/files/Almond-Kurta-Shalwar-2-768x1150.jpg',
+      '/files/Arctic-Blue-Kurta-Shalwar-1-768x1150.jpg',
+      '/files/J9A0654-scaled.webp'
+    ] %}
+    {% for category_name in cat_list %}
+      {% set category = get_storefront_category(category_name) if get_storefront_category else none %}
+      {% set cat_title = category.title if category else category_name %}
+      {% set cat_count = category.count if category else 0 %}
+      {% set raw_img = category.image if (category and category.image) else local_fallbacks[loop.index0 % 4] %}
+      {% set cat_img = raw_img | replace(' ', '%20') %}
+      <a class="group relative flex flex-col bg-[#F4F3F1] border border-[#E8E6E1] overflow-hidden" href="/shop?category={{ (category.name if category else category_name) | urlencode }}">
+        <div class="w-full aspect-[3/4] overflow-hidden bg-[#E9E8E5] relative">
+          <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+               src="{{ cat_img }}"
+               alt="{{ cat_title }}"
+               loading="lazy">
+          <span class="absolute top-3 right-3 bg-[#FAF9F6]/90 px-2.5 py-1 text-[10px] uppercase tracking-wider text-[#0F0F0F] font-semibold border border-[#E8E6E1] shadow-sm">
+            {{ cat_count }} Items
+          </span>
+        </div>
+        <div class="p-4 flex flex-col justify-between bg-[#F4F3F1] group-hover:bg-[#EFEEEB] transition-colors flex-1">
+          <div>
+            <h3 class="text-base font-semibold text-[#0F0F0F] group-hover:text-black transition-colors">{{ cat_title }}</h3>
+            <p class="text-xs text-[#5A5A5A] mt-1">Curated Seasonal Collection</p>
+          </div>
+          <span class="mt-4 text-[10px] font-semibold uppercase tracking-widest text-[#777777] group-hover:text-[#0F0F0F] inline-flex items-center gap-1 transition-colors">
+            Shop Category 
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+          </span>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+  </div>
+</section>
+{% endif %}

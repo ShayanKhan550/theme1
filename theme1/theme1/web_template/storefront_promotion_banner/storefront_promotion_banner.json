@@ -1,0 +1,16 @@
+{
+ "doctype": "Web Template",
+ "name": "Storefront Promotion Banner",
+ "module": "Theme1",
+ "standard": 1,
+ "type": "Section",
+ "template": "",
+ "fields": [
+  {"fieldname": "eyebrow", "fieldtype": "Data", "label": "Eyebrow Text", "default": "Limited Time"},
+  {"fieldname": "title", "fieldtype": "Data", "label": "Title", "reqd": 1},
+  {"fieldname": "description", "fieldtype": "Small Text", "label": "Description"},
+  {"fieldname": "background_image", "fieldtype": "Attach Image", "label": "Background Image"},
+  {"fieldname": "button_label", "fieldtype": "Data", "label": "Button Label", "default": "Shop the Sale"},
+  {"fieldname": "button_url", "fieldtype": "Data", "label": "Button URL", "default": "/shop"}
+ ]
+}

@@ -1,0 +1,133 @@
+{% set active_theme = (theme and theme.name) or frappe.db.get_single_value("Website Settings", "website_theme") %}
+{% if active_theme == "Theme3" %}
+{% include "theme3/theme3/web_template/storefront_testimonials/storefront_testimonials.html" %}
+{% elif active_theme == "Theme2" %}
+{% include "theme2/theme2/web_template/storefront_testimonials/storefront_testimonials.html" %}
+{% elif active_theme == "Webshop Theme" %}
+{% include "webshop_theme/webshop_theme/web_template/storefront_testimonials/storefront_testimonials.html" %}
+{% else %}
+{# ---------- Brand Philosophy, Community Gallery & Private Dispatch (Stitch Screen 1) ---------- #}
+
+{# 1. Brand Heritage & Editorial Philosophy #}
+<section class="w-full bg-[#EFEEEB] py-12 lg:py-20 border-b border-[#E8E6E1]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+      
+      {# Left Visual with Artisan Floating Thumbnail #}
+      <div class="lg:col-span-6 relative">
+        <div class="w-full aspect-[4/3] md:aspect-[16/10] bg-[#E3E2E0] overflow-hidden border border-[#E8E6E1]">
+          <img class="w-full h-full object-cover"
+               src="/files/cover_5.webp"
+               alt="Artisanal atelier workbench and sketches"
+               loading="lazy">
+        </div>
+        <div class="absolute -bottom-6 -right-6 hidden sm:block w-44 h-44 bg-[#FAF9F6] p-2 shadow-2xl border border-[#E8E6E1]">
+          <img class="w-full h-full object-cover"
+               src="/files/Almond-Kurta-Shalwar-3-768x1150.jpg"
+               alt="Handcrafted material detailing"
+               loading="lazy">
+        </div>
+      </div>
+
+      {# Right Philosophy & Metrics #}
+      <div class="lg:col-span-6 flex flex-col justify-center space-y-5 lg:pl-8">
+        <div class="flex items-center gap-3">
+          <span class="w-6 h-[1px] bg-[#0F0F0F]"></span>
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-[#5A5A5A]">THE PHILOSOPHY</span>
+        </div>
+
+        <h2 class="font-display text-3xl sm:text-4xl font-normal text-[#0F0F0F] leading-tight tracking-tight">
+          {{ title or "Curated Architecture For Discerning Devotees" }}
+        </h2>
+
+        <p class="text-sm sm:text-base text-[#5A5A5A] leading-relaxed font-light">
+          Founded on the conviction that luxury should communicate through architectural stillness rather than decorative noise. Every collection hosted undergoes rigorous material vetting: origin-certified fibers, non-toxic dyes, and zero-plastic shipping ecosystems.
+        </p>
+
+        <div class="grid grid-cols-2 gap-4 pt-2">
+          <div class="p-4 bg-[#FAF9F6] border border-[#E8E6E1]">
+            <span class="font-display text-3xl font-semibold text-[#0F0F0F]">100%</span>
+            <p class="text-[10px] uppercase tracking-wider text-[#777777] font-semibold mt-1">Traceable Provenance</p>
+          </div>
+          <div class="p-4 bg-[#FAF9F6] border border-[#E8E6E1]">
+            <span class="font-display text-3xl font-semibold text-[#0F0F0F]">Zero</span>
+            <p class="text-[10px] uppercase tracking-wider text-[#777777] font-semibold mt-1">Single-Use Plastics</p>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <a class="text-[11px] font-semibold uppercase tracking-widest text-[#0F0F0F] hover:text-[#5A5A5A] inline-flex items-center gap-2 transition-colors underline underline-offset-8" href="/about">
+            <span>Read the Atelier Monograph</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{# 2. Community Archive & Social Gallery #}
+<section class="w-full bg-[#FAF9F6] py-12 lg:py-20 border-b border-[#E8E6E1]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-xl mx-auto mb-10">
+      <span class="text-[11px] font-semibold uppercase tracking-widest text-[#777777] block mb-2">COMMUNITY ARCHIVE</span>
+      <h2 class="font-display text-3xl sm:text-4xl font-normal text-[#0F0F0F]">Living With Atelier</h2>
+      <a class="text-xs uppercase tracking-widest text-[#5A5A5A] hover:text-[#0F0F0F] transition-colors mt-2 inline-block font-semibold" href="https://instagram.com" target="_blank" rel="noopener">
+        @atelier.collective
+      </a>
+    </div>
+
+    <div class="relative group/theme1lookbook">
+      <div id="theme1-lookbook-track"
+           class="flex overflow-x-auto snap-x snap-mandatory scroll-smooth gap-3.5 pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 md:grid md:grid-cols-5 md:gap-3"
+           style="scrollbar-width: none; -ms-overflow-style: none;">
+        {% set social_items = [
+          "/files/Almond-Kurta-Shalwar-1-768x1150.jpg",
+          "/files/J9A0654-scaled.webp",
+          "/files/Arctic-Blue-Kurta-Shalwar-1-768x1150.jpg",
+          "/files/Almond-Kurta-Shalwar-4-768x1150.jpg",
+          "/files/images.jpeg"
+        ] %}
+        {% for s_img in social_items %}
+          <div class="flex-none w-[68vw] sm:w-[44vw] md:w-auto snap-start group relative aspect-square overflow-hidden bg-[#E9E8E5] border border-[#E8E6E1]">
+            <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+                 src="{{ s_img }}" alt="Community lifestyle" loading="lazy">
+            <div class="absolute inset-0 bg-[#0F0F0F]/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center p-3">
+              <a href="/shop" class="bg-[#FAF9F6] text-[#0F0F0F] text-[10px] font-semibold uppercase tracking-widest px-3 py-1.5 shadow-md hover:bg-white transition-colors">
+                Shop The Look
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+      {# Mobile dots #}
+      <div class="flex items-center justify-center gap-1.5 mt-4 md:hidden">
+        {% for s_img in social_items %}
+          <span class="h-1 rounded-full bg-[#0F0F0F]/20 {{ 'bg-[#0F0F0F] w-5' if loop.first else 'w-2' }}"></span>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+
+{# 3. Private Dispatch / Newsletter #}
+<section class="w-full bg-[#F4F3F1] py-12 lg:py-20 border-b border-[#E8E6E1]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-xl mx-auto text-center flex flex-col items-center">
+      <span class="text-[11px] font-semibold uppercase tracking-widest text-[#777777] mb-2">PRIVATE DISPATCH</span>
+      <h2 class="font-display text-3xl sm:text-4xl font-normal text-[#0F0F0F]">Join the Atelier Archive</h2>
+      <p class="text-xs sm:text-sm text-[#5A5A5A] max-w-md mt-2 mb-8 leading-relaxed font-light">
+        Receive curated monographs, private access to rare capsule drops, invitations to private salons, and design essays directly in your inbox.
+      </p>
+      <form class="w-full flex flex-col sm:flex-row items-center gap-2" onsubmit="event.preventDefault(); this.reset(); alert('Welcome to the Atelier Archive.');">
+        <input class="w-full h-[52px] px-4 bg-[#FAF9F6] border border-[#E8E6E1] text-xs text-[#0F0F0F] placeholder:text-[#777777] focus:outline-none focus:border-[#0F0F0F]" placeholder="Enter your email address" required type="email">
+        <button class="w-full sm:w-auto h-[52px] px-8 bg-[#0F0F0F] text-white text-[11px] font-semibold uppercase tracking-widest hover:bg-[#2A2A2A] transition-colors flex-shrink-0" type="submit">
+          Subscribe
+        </button>
+      </form>
+      <span class="text-[10px] text-[#777777] mt-3 uppercase tracking-wider">Unsubscribe at any time. Respecting your privacy.</span>
+    </div>
+  </div>
+</section>
+{% endif %}

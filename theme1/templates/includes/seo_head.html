@@ -1,0 +1,10 @@
+{%- if metatags -%}
+{%- for name in metatags -%}
+{%- set content = metatags.get(name, '') -%}
+{%- if content -%}
+<meta {% if name.startswith('og:') or name.startswith('product:') %}property="{{ name }}"{% else %}name="{{ name }}"{% endif %} content="{{ content | striptags | escape }}">
+{%- endif -%}
+{%- endfor -%}
+{%- endif %}
+{% if seo_canonical %}<link rel="canonical" href="{{ seo_canonical | e }}">{% endif %}
+{% if seo_json_ld %}<script type="application/ld+json">{{ seo_json_ld | safe }}</script>{% endif %}

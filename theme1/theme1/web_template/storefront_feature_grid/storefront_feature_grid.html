@@ -1,0 +1,8 @@
+<div class="section-padding bg-[hsl(var(--muted))]/50">
+  <div class="container-main">
+    <div class="mb-12 text-center"><h2 class="font-display mb-3 text-3xl font-bold text-[var(--webshop-text)]">{{ title }}</h2>{% if subtitle %}<p class="text-[hsl(var(--muted-foreground))]">{{ subtitle }}</p>{% endif %}</div>
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {% for feature in features or [] %}<article class="rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-6 text-center"><div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full text-lg" style="background:color-mix(in srgb, var(--webshop-primary) 10%, transparent); color:var(--webshop-primary);">{{ feature.icon }}</div><h3 class="font-display mb-2 text-lg font-semibold text-[var(--webshop-text)]">{{ feature.title }}</h3><p class="text-sm leading-relaxed text-[hsl(var(--muted-foreground))]">{{ feature.description }}</p></article>{% endfor %}
+    </div>
+  </div>
+</div>

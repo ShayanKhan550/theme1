@@ -1,0 +1,14 @@
+{
+ "doctype": "Web Template",
+ "name": "Storefront Testimonials",
+ "module": "Theme1",
+ "standard": 1,
+ "type": "Section",
+ "template": "",
+ "fields": [
+  {"fieldname": "title", "fieldtype": "Data", "label": "Title", "reqd": 1},
+  {"fieldname": "subtitle", "fieldtype": "Data", "label": "Subtitle"},
+  {"fieldname": "max_reviews", "fieldtype": "Int", "label": "Maximum Reviews", "default": "3"},
+  {"fieldname": "show_product", "fieldtype": "Check", "label": "Show Reviewed Product", "default": "1"}
+ ]
+}

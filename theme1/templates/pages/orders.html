@@ -1,0 +1,98 @@
+{% extends "theme1/templates/webshop/base.html" %}
+
+{% block content %}
+<section class="storefront-account storefront-orders" aria-labelledby="orders-page-title">
+  <div class="storefront-account__container">
+    <aside class="storefront-account__sidebar" aria-label="{{ _('Account navigation') }}">
+      <div class="storefront-account__sidebar-heading">
+        <span class="storefront-account__eyebrow">{{ _('Account') }}</span>
+        <h2>{{ _('My Account') }}</h2>
+      </div>
+
+      <nav class="storefront-account__nav">
+        <a class="storefront-account__nav-link" href="/me">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M3 11.5 12 4l9 7.5" />
+            <path d="M5.5 10v10h13V10M9 20v-6h6v6" />
+          </svg>
+          <span>{{ _('Account Overview') }}</span>
+        </a>
+        <a class="storefront-account__nav-link is-active" href="/orders" aria-current="page">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" />
+            <path d="M9 8h6M9 12h6" />
+          </svg>
+          <span>{{ _('Orders') }}</span>
+        </a>
+        <a class="storefront-account__nav-link" href="/profile">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4.5 21a7.5 7.5 0 0 1 15 0" />
+          </svg>
+          <span>{{ _('Profile') }}</span>
+        </a>
+        <a class="storefront-account__nav-link" href="/addresses">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+            <circle cx="12" cy="10" r="2.5" />
+          </svg>
+          <span>{{ _('Addresses') }}</span>
+        </a>
+        <a class="storefront-account__nav-link" href="/wishlist">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
+          </svg>
+          <span>{{ _('Wishlist') }}</span>
+        </a>
+      </nav>
+
+      <div class="storefront-account__sidebar-footer">
+        <a class="storefront-account__nav-link storefront-account__nav-link--muted" href="/logout">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M10 17l5-5-5-5M15 12H3" />
+            <path d="M14 3h7v18h-7" />
+          </svg>
+          <span>{{ _('Sign Out') }}</span>
+        </a>
+      </div>
+    </aside>
+
+    <main class="storefront-account__main">
+      <header class="storefront-orders__header">
+        <div>
+          <span class="storefront-account__eyebrow">{{ _('Purchase history') }}</span>
+          <h1 id="orders-page-title">{{ _('My Orders') }}</h1>
+          <p>{{ _('Review your orders, payment status, and delivery progress.') }}</p>
+        </div>
+        <a class="storefront-orders__shop-link" href="/shop">{{ _('Continue Shopping') }}</a>
+      </header>
+
+      <form class="storefront-orders__search" action="/orders" method="get" role="search">
+        <label class="sr-only" for="orders-search">{{ _('Search orders') }}</label>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+          <circle cx="11" cy="11" r="7" />
+          <path d="m20 20-4-4" />
+        </svg>
+        <input id="orders-search" name="search" type="search" value="{{ (txt or '')|e }}"
+          placeholder="{{ _('Search by order number or item') }}">
+        <button type="submit">{{ _('Search') }}</button>
+      </form>
+
+      <div class="storefront-orders__list-wrap">
+        {% include list_template %}
+      </div>
+
+      {% if list_footer %}
+        <div class="storefront-orders__footer">{{ list_footer }}</div>
+      {% endif %}
+    </main>
+  </div>
+</section>
+{% endblock %}
+
+{% block script %}
+{{ super() }}
+<script>
+{% include "templates/includes/list/list.js" %}
+</script>
+{% endblock %}

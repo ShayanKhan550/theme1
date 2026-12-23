@@ -1,0 +1,51 @@
+<!-- Payment -->
+{% if cart_settings.enable_checkout or cart_settings.show_price_in_quotation %}
+	<h6 class="text-base font-semibold text-gray-900 mb-3">
+		{{ _("Payment Summary") }}
+	</h6>
+{% endif %}
+
+<div class="h-full">
+	<div class="p-0">
+		{% if cart_settings.enable_checkout or cart_settings.show_price_in_quotation %}
+
+			<table class="w-full">
+				<tr class="">
+					{% set total_items = frappe.utils.cstr(frappe.utils.flt(doc.total_qty, 0)) %}
+					<td class="bill-label py-3 text-sm text-gray-700">
+						{{ _("Net Total (") + total_items + _(" Items)") }}
+					</td>
+					<td class="bill-content net-total py-3 text-sm font-medium text-gray-900 text-right">
+						{{ doc.total }} <!-- .get_formatted("net_total") -->
+					</td>
+				</tr>
+
+				<!-- taxes -->
+				{% for d in doc.taxes %}
+					{% if d.tax_amount %}
+						<tr class="border-b border-gray-100 last:border-b-0">
+							<td class="bill-label py-3 text-sm text-gray-700">
+								{{ d.description }}
+							</td>
+							<td class="bill-content py-3 text-sm text-gray-900 text-right">
+								{{ d.tax_amount }}
+							</td>
+						</tr>
+					{% endif %}
+				{% endfor %}
+			</table>
+
+			<table class="w-full grand-total">
+				<tr>
+					<td class="bill-content net-total py-4 text-sm font-semibold text-gray-900">
+						{{ _("Grand Total") }}
+					</td>
+					<td class="bill-content net-total py-4 text-base font-bold text-gray-900 text-right">
+						{{ doc.grand_total }}
+					</td>
+				</tr>
+			</table>
+
+		{% endif %}
+	</div>
+</div>

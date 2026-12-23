@@ -1,0 +1,461 @@
+{% extends "templates/webshop/web.html" %}
+
+{% block meta_block %}
+{% include "theme1/templates/includes/seo_head.html" %}
+{% endblock %}
+
+{%- block head -%}
+
+{% if theme and theme.name != "Standard" %}
+<link type="text/css" rel="stylesheet" href="{{ theme.theme_url }}">
+{% endif %}
+
+ <script src="//code.jquery.com/jquery-3.6.0.min.js"></script>
+ <script>
+		window.frappe = {};
+		window._version_number = "{{ build_version }}";
+		frappe.ready_events = [];
+		frappe.ready = function(fn) {
+			frappe.ready_events.push(fn);
+		}
+		window.dev_server = {{ dev_server }};
+		window.socketio_port = {{ (frappe.socketio_port or 9000) }};
+		window.show_language_picker = {{ show_language_picker or 'false' }};
+	</script> 
+{% endblock %}
+
+{% block style %}
+    <!-- Remove frappe default styles -->
+{% endblock %}
+
+{%- block head_include -%} 
+  {% set active_theme = (theme and theme.name) or frappe.db.get_single_value("Website Settings", "website_theme") %}
+  {% if active_theme == "Theme3" %}
+    <link rel="stylesheet" href="/assets/theme3/css/tailwind.css?v=20261027.1">
+    <link rel="stylesheet" href="/assets/theme3/css/webshop.css?v=20261027.1">
+    <link rel="stylesheet" href="/assets/theme3/css/theme.css?v=20261027.1">
+    <link rel="stylesheet" href="/assets/theme3/css/page_builder.css?v=20261027.1">
+  {% elif active_theme == "Theme2" %}
+    <link rel="stylesheet" href="/assets/theme2/css/tailwind.css?v=20261027.1">
+    <link rel="stylesheet" href="/assets/theme2/css/webshop.css?v=20261027.1">
+    <link rel="stylesheet" href="/assets/theme2/css/theme.css?v=20261027.1">
+    <link rel="stylesheet" href="/assets/theme2/css/page_builder.css?v=20261027.1">
+  {% elif active_theme == "Webshop Theme" %}
+    <link rel="stylesheet" href="/assets/webshop_theme/css/tailwind.css?v=20260717.2">
+    <link rel="stylesheet" href="/assets/webshop_theme/css/webshop.css?v=20260717.2">
+    <link rel="stylesheet" href="/assets/webshop_theme/css/theme.css?v=20260717.2">
+    <link rel="stylesheet" href="/assets/webshop_theme/css/page_builder.css?v=20260717.2">
+  {% else %}
+    <link rel="stylesheet" href="/assets/theme1/css/tailwind.css?v=20261027.1">
+    <link rel="stylesheet" href="/assets/theme1/css/webshop.css?v=20261027.1">
+    <link rel="stylesheet" href="/assets/theme1/css/theme.css?v=20261027.1">
+    <link rel="stylesheet" href="/assets/theme1/css/page_builder.css?v=20261027.1">
+  {% endif %}
+{% endblock %}
+
+{% block page_content %}
+{% set active_theme = (theme and theme.name) or frappe.db.get_single_value("Website Settings", "website_theme") %}
+<div class="bg-[var(--webshop-background)] webshop-page min-h-screen flex flex-col justify-between pb-20 lg:pb-0">
+  {%- block navbar -%}
+  {% set active_theme = (theme and theme.name) or frappe.db.get_single_value("Website Settings", "website_theme") %}
+  {% if active_theme == "Theme3" %}
+    {% include "theme3/templates/webshop/includes/navbar.html" %}
+    {% include "theme3/templates/webshop/includes/mobile_app_drawer.html" %}
+  {% elif active_theme == "Theme2" %}
+    {% include "theme2/templates/webshop/includes/navbar.html" %}
+    {% include "theme2/templates/webshop/includes/mobile_app_drawer.html" %}
+  {% elif active_theme == "Webshop Theme" %}
+    {% include "webshop_theme/templates/webshop/includes/navbar.html" %}
+  {% else %}
+    {% include "theme1/templates/webshop/includes/navbar.html" %}
+    {% include "theme1/templates/webshop/includes/mobile_app_drawer.html" %}
+  {% endif %}
+  {% endblock %}
+
+  <main class="flex-grow">
+    {%- block content -%}
+    {{ content or "" }}
+    {% endblock %}
+  </main>
+
+  {%- block footer -%} 
+  {% set active_theme = (theme and theme.name) or frappe.db.get_single_value("Website Settings", "website_theme") %}
+  {% if active_theme == "Theme3" %}
+    {% include "theme3/templates/webshop/includes/footer.html" %}
+    {% include "theme3/templates/webshop/includes/mobile_bottom_bar.html" %}
+  {% elif active_theme == "Theme2" %}
+    {% include "theme2/templates/webshop/includes/footer.html" %}
+    {% include "theme2/templates/webshop/includes/mobile_bottom_bar.html" %}
+  {% elif active_theme == "Webshop Theme" %}
+    {% include "webshop_theme/templates/webshop/includes/footer.html" %}
+  {% else %}
+    {% include "theme1/templates/webshop/includes/footer.html" %}
+    {% include "theme1/templates/webshop/includes/mobile_bottom_bar.html" %}
+  {% endif %}
+  {% endblock %}
+</div>
+{% endblock %}
+
+{%- block script -%} 
+{{ super() }}
+{% set active_theme = (theme and theme.name) or frappe.db.get_single_value("Website Settings", "website_theme") %}
+{% if active_theme == "Theme3" %}
+<script src="/assets/theme3/js/theme.js"></script>
+<script src="/assets/theme3/js/whatsapp_button.js"></script>
+{% elif active_theme == "Theme2" %}
+<script src="/assets/theme2/js/theme.js"></script>
+<script src="/assets/theme2/js/whatsapp_button.js"></script>
+{% elif active_theme == "Webshop Theme" %}
+<script src="/assets/webshop_theme/js/theme.js"></script>
+<script src="/assets/webshop_theme/js/whatsapp_button.js"></script>
+{% else %}
+<script src="/assets/theme1/js/theme.js"></script>
+<script src="/assets/theme1/js/whatsapp_button.js"></script>
+{% endif %}
+
+<script>
+const webshopThemeIsGuest = {{ "true" if frappe.session.user == "Guest" else "false" }};
+// ── Overlay ──────────────────────────────────────────────────────────────────
+function showOverlay() {
+    if (document.getElementById("cart-freeze-overlay")) return;
+    const overlay = document.createElement("div");
+    overlay.id = "cart-freeze-overlay";
+    overlay.className = "fixed inset-0 z-[999] bg-white/50 backdrop-blur-sm flex items-center justify-center";
+    overlay.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-2xl px-8 py-6 flex flex-col items-center gap-3">
+            <svg class="animate-spin h-8 w-8 text-primary" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+            </svg>
+            <span class="text-sm font-medium text-gray-500 tracking-wide">Adding to cart…</span>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+}
+
+function hideOverlay() {
+    document.getElementById("cart-freeze-overlay")?.remove();
+}
+
+
+// ── Toast ─────────────────────────────────────────────────────────────────────
+function showCartToast(message, type = "success") {
+    document.getElementById("cart-toast")?.remove();
+
+    const toast = document.createElement("div");
+    toast.id = "cart-toast";
+    const isSuccess = type === "success";
+    toast.className = [
+        "fixed bottom-6 right-6 z-[1000]",
+        "flex items-center gap-3 px-5 py-3",
+        "rounded-xl shadow-xl text-sm font-medium text-white",
+        "transition-all duration-300 opacity-0 translate-y-4",
+        isSuccess ? "bg-green-500" : "bg-red-500"
+    ].join(" ");
+
+    toast.innerHTML = isSuccess ? `
+        <svg class="h-5 w-5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+        </svg>
+        <span>${message}</span>
+    ` : `
+        <svg class="h-5 w-5 shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none"
+             viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+        <span>${message}</span>
+    `;
+
+    document.body.appendChild(toast);
+
+    // Animate in
+    requestAnimationFrame(() => {
+        toast.classList.remove("opacity-0", "translate-y-4");
+        toast.classList.add("opacity-100", "translate-y-0");
+    });
+
+    // Animate out
+    setTimeout(() => {
+        toast.classList.add("opacity-0", "translate-y-4");
+        toast.classList.remove("opacity-100", "translate-y-0");
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+}
+
+
+// ── Button state ──────────────────────────────────────────────────────────────
+function freezeButton(btn) {
+    btn.disabled = true;
+    btn.dataset.originalHtml = btn.innerHTML;
+    btn.innerHTML = `
+        <svg class="animate-spin h-4 w-4 mr-1.5 inline-block"
+             xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
+        </svg>
+        Adding…
+    `;
+    btn.classList.add("opacity-75", "cursor-not-allowed");
+}
+
+function unfreezeButton(btn, state = "success") {
+    btn.disabled = false;
+    btn.classList.remove("opacity-75", "cursor-not-allowed");
+
+    if (state === "success") {
+        btn.innerHTML = `
+            <svg class="h-4 w-4 mr-1.5 inline-block" xmlns="http://www.w3.org/2000/svg"
+                 fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+            </svg>
+            Added!
+        `;
+        btn.classList.add("!bg-green-500");
+        setTimeout(() => {
+            btn.innerHTML = btn.dataset.originalHtml;
+            btn.classList.remove("!bg-green-500");
+        }, 2000);
+    } else {
+        btn.innerHTML = btn.dataset.originalHtml;
+    }
+}
+
+
+// ── Add to Cart ───────────────────────────────────────────────────────────────
+document.addEventListener("click", function(e) {
+    const btn = e.target.closest(".add-to-cart");
+    if (!btn) return;
+
+    e.preventDefault();
+
+    const item_code = btn.dataset.item;
+    const qty = parseFloat(btn.dataset.qty || 1);
+    if (!item_code) {
+        showCartToast("Please select product options first.", "error");
+        return;
+    }
+
+    // Freeze UI
+    freezeButton(btn);
+    showOverlay();
+
+    function getCartErrorMessage(error) {
+        if (!error) return "Something went wrong. Please try again.";
+
+        if (error._server_messages) {
+            try {
+                const messages = JSON.parse(error._server_messages).map(message => {
+                    try {
+                        return JSON.parse(message).message || message;
+                    } catch (_) {
+                        return message;
+                    }
+                });
+                if (messages.length) return messages.join(" ");
+            } catch (_) {
+                // Fall through to the other server response fields.
+            }
+        }
+
+        return error.message?.message || error.message ||
+            "Something went wrong. Please try again.";
+    }
+
+    fetch("/api/method/theme1.cart.add_to_cart", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+            "Content-Type": "application/json",
+            "X-Frappe-CSRF-Token": frappe.csrf_token
+        },
+        body: JSON.stringify({ item_code, qty })
+    })
+    .then(async res => {
+        const data = await res.json();
+        if (!res.ok || data.exc) {
+            throw data;
+        }
+        return data;
+    })
+    .then(data => {
+        hideOverlay();
+        unfreezeButton(btn, "success");
+        showCartToast("Item added to cart!");
+        updateCartBadge(data.message?.items?.reduce((total, item) => total + Number(item.qty || 0), 0));
+        document.dispatchEvent(new Event("frappe-webshop-cart-updated"));
+    })
+    .catch(err => {
+        hideOverlay();
+        unfreezeButton(btn, "error");
+        showCartToast(getCartErrorMessage(err), "error");
+        console.error(err);
+    });
+});
+
+
+// ── Wishlist ─────────────────────────────────────────────────────────────────
+function updateWishlistBadge(items) {
+    const badge = document.getElementById("wishlist-count");
+    const count = Number(items || 0);
+    if (!badge) return;
+    if (count === 0) {
+        badge.classList.add("hidden");
+    } else {
+        badge.classList.remove("hidden");
+        badge.textContent = count;
+    }
+}
+
+function setWishlistButtonState(itemCode, wished) {
+    document.querySelectorAll(".wishlist-toggle").forEach((btn) => {
+        if (btn.dataset.itemCode !== itemCode) return;
+        const heart = btn.querySelector(".wishlist-heart");
+        btn.classList.toggle("is-wished", wished);
+        btn.classList.toggle("text-[var(--webshop-primary)]", wished);
+        btn.classList.toggle("border-[var(--webshop-primary)]", wished);
+        btn.setAttribute("aria-pressed", wished ? "true" : "false");
+        btn.setAttribute("aria-label", wished ? "Remove from Wishlist" : "Add to Wishlist");
+        if (heart) {
+            heart.setAttribute("fill", wished ? "currentColor" : "none");
+            heart.classList.toggle("fill-current", wished);
+        }
+    });
+}
+
+async function refreshWishlistCount() {
+    try {
+        const response = await fetch("/api/method/theme1.api.get_wishlist_count", {
+            credentials: "same-origin"
+        });
+        const count = await response.json();
+        updateWishlistBadge(count.message?.items);
+    } catch (e) {
+        console.error("Failed to refresh wishlist count", e);
+    }
+}
+
+document.addEventListener("click", function(e) {
+    const btn = e.target.closest(".wishlist-toggle");
+    if (!btn) return;
+
+    e.preventDefault();
+
+    const itemCode = btn.dataset.itemCode;
+    if (!itemCode) return;
+
+    if (webshopThemeIsGuest) {
+        try {
+            localStorage.setItem("last_visited", window.location.pathname);
+        } catch (e) {}
+        window.location.href = "/login";
+        return;
+    }
+
+    const wished = btn.classList.contains("is-wished");
+    const nextWished = !wished;
+    const method = nextWished
+        ? "webshop.webshop.doctype.wishlist.wishlist.add_to_wishlist"
+        : "webshop.webshop.doctype.wishlist.wishlist.remove_from_wishlist";
+
+    btn.disabled = true;
+    setWishlistButtonState(itemCode, nextWished);
+
+    fetch(`/api/method/${method}`, {
+        method: "POST",
+        credentials: "same-origin",
+        headers: {
+            "Content-Type": "application/json",
+            "X-Frappe-CSRF-Token": frappe.csrf_token
+        },
+        body: JSON.stringify({ item_code: itemCode })
+    })
+    .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok || data.exc) throw data;
+        showCartToast(nextWished ? "Added to wishlist!" : "Removed from wishlist!");
+        refreshWishlistCount();
+    })
+    .catch((err) => {
+        setWishlistButtonState(itemCode, wished);
+        showCartToast("Could not update wishlist. Please try again.", "error");
+        console.error(err);
+    })
+    .finally(() => {
+        btn.disabled = false;
+    });
+});
+
+
+// ── Cart Count ────────────────────────────────────────────────────────────────
+function updateCartBadge(items) {
+    const badge = document.getElementById('cart-count');
+    const count = Number(items || 0);
+    if (!badge) return;
+    if (count === 0) {
+        badge.classList.add('hidden');
+    } else {
+        badge.classList.remove('hidden');
+        badge.textContent = count;
+    }
+}
+
+async function refreshCartCount() {
+    try {
+        const response = await fetch("/api/method/theme1.cart.get_cart_count", {
+            credentials: "same-origin"
+        });
+        const count = await response.json();
+        updateCartBadge(count.message?.items);
+    } catch (e) {
+        console.error("Failed to refresh cart count", e);
+    }
+}
+
+refreshCartCount();
+refreshWishlistCount();
+
+document.addEventListener("frappe-webshop-cart-updated", () => {
+    refreshCartCount();
+});
+
+
+// ── Sidebar / Image helpers ───────────────────────────────────────────────────
+function toggleClass() { 
+    const el = document.getElementById("sidebarshop");
+    if (!el) return;
+    const isOpen = el.classList.toggle("is-open");
+    document.body.classList.toggle("webshop-filter-open", isOpen);
+}
+
+function changeImage(element) {
+    const mainImage = document.getElementById("mainImage");
+    mainImage.style.opacity = 0;
+    setTimeout(() => {
+        mainImage.src = element.src;
+        mainImage.style.opacity = 1;
+    }, 200);
+}
+</script>
+
+{% if colocated_js -%}
+  <script>{{ colocated_js }}</script>
+{%- endif %}
+
+ 
+	<!-- js should be loaded in body! -->
+	<script>
+		frappe.boot = {{ frappe.utils.orjson_dumps(boot, default=frappe.json_handler) }}
+		// for backward compatibility of some libs
+		frappe.sys_defaults = frappe.boot.sysdefaults;
+	</script>
+	{{ include_script('frappe-web.bundle.js') }}
+	{% endblock %}
+
+	{%- for link in web_include_js %}
+	{{ include_script(link) }}
+	{%- endfor -%}
+
+	 
+	<!-- csrf_token -->
+	{%- block body_include %}{{ body_include or "" }}{% endblock -%}
